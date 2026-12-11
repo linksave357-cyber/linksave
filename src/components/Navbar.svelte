@@ -1,5 +1,5 @@
 <script>
-  import { Download, Menu, X, Sparkles, ShieldCheck } from 'lucide-svelte';
+  import { Download, Menu, X, Sparkles } from 'lucide-svelte';
 
   let mobileMenuOpen = false;
 
@@ -97,10 +97,6 @@
 
       <!-- CTA Button -->
       <div class="hidden sm:flex items-center gap-3">
-        <div class="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400">
-          <ShieldCheck class="w-3.5 h-3.5" />
-          <span>100% Free & Safe</span>
-        </div>
         <button
           on:click={() => scrollToSection('downloader')}
           class="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-xs sm:text-sm shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/30 hover:from-blue-500 hover:to-indigo-500 transition-all duration-200 cursor-pointer"

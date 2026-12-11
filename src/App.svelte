@@ -8,7 +8,6 @@
   import FAQ from './components/FAQ.svelte';
   import Footer from './components/Footer.svelte';
   import AdBanner from './components/AdBanner.svelte';
-  import SideBanners from './components/SideBanners.svelte';
   import BottomBanners from './components/BottomBanners.svelte';
   import LegalModal from './components/LegalModal.svelte';
   import VpnAffiliateBanner from './components/VpnAffiliateBanner.svelte';
@@ -29,9 +28,6 @@
 </script>
 
 <div class="min-h-screen bg-slate-950 text-slate-100 selection:bg-blue-600 selection:text-white relative">
-  <!-- Left & Right Skyscraper Side Rail Banners -->
-  <SideBanners />
-
   <!-- Top Navigation -->
   <Navbar />
 

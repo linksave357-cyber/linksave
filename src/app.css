@@ -15,3 +15,27 @@
     transform-origin: top left;
   }
 }
+
+.iframe-crop-snapgram {
+  top: -436px;
+  height: calc(100% + 436px);
+  width: 100%;
+}
+
+.iframe-crop-snapgram.is-expanded {
+  top: -160px;
+  height: calc(100% + 160px);
+}
+
+@media (max-width: 640px) {
+  .iframe-crop-snapgram {
+    top: -460px;
+    height: calc(100% + 460px);
+    width: 100%;
+  }
+
+  .iframe-crop-snapgram.is-expanded {
+    top: -180px;
+    height: calc(100% + 180px);
+  }
+}

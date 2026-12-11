@@ -22,7 +22,7 @@
     </h1>
 
     <p class="mt-6 text-base sm:text-xl text-slate-400 max-w-2xl mx-auto font-normal leading-relaxed">
-      Fast, free online video converter to convert YouTube to MP3 (320kbps) and save YouTube Shorts &amp; HD MP4 videos on mobile and desktop.
+      Fast online video converter to convert YouTube to MP3 (320kbps) and save YouTube Shorts &amp; HD MP4 videos on mobile and desktop.
     </p>
 
     <div class="mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-slate-300">

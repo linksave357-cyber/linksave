@@ -31,8 +31,8 @@
       bg: 'bg-cyan-500/10'
     },
     {
-      title: '100% Free & Unlimited',
-      description: 'No hidden subscription fees, no limits on daily video downloads, and no registration required.',
+      title: 'Flexible Plans & Instant Access',
+      description: 'Daily limits on video downloads for standard access, optional subscription plans for unlimited downloads, and no registration required.',
       icon: Infinity,
       color: 'text-emerald-400',
       bg: 'bg-emerald-500/10'

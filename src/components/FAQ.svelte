@@ -26,8 +26,8 @@
       a: 'LinkSave supports multiple audio bitrates up to 320kbps (studio high fidelity), as well as 256kbps, 192kbps, and 128kbps, giving you the best balance between audio quality and file size.'
     },
     {
-      q: 'Is this online video converter completely free?',
-      a: 'Yes. LinkSave provides an entirely free online video converter and audio extractor. There are no daily download limits, no subscription fees, and no registration required.'
+      q: 'Do I need an account or subscription to use LinkSave?',
+      a: 'No registration is required to get started. Standard access includes daily limits on video downloads, with optional subscription plans for unlimited downloads.'
     }
   ];
 

@@ -42,7 +42,7 @@ if (!isSubpage) {
   // Enhance static subpages with converter controls & PWA installation
   document.addEventListener('DOMContentLoaded', () => {
     /** @type {HTMLIFrameElement | null} */
-    const iframe = document.querySelector('iframe.iframe-crop')
+    const iframe = document.querySelector('iframe.iframe-crop, iframe.iframe-crop-snapgram')
     const params = new URLSearchParams(window.location.search)
     const rawUrl = params.get('url') || ''
     const rawText = params.get('text') || ''
@@ -58,7 +58,7 @@ if (!isSubpage) {
       else if (rawUrl) videoUrl = rawUrl
     }
 
-    if (iframe && videoUrl) {
+    if (iframe && videoUrl && iframe.classList.contains('iframe-crop')) {
       iframe.src = `https://cnvmp3.com/v55?url=${encodeURIComponent(videoUrl)}`
     }
 
@@ -92,6 +92,61 @@ if (!isSubpage) {
         const text = btn.textContent.trim()
         if (text === 'Bitrate/Quality' || text === 'MP3 / MP4' || text === 'No Watermark HD' || text === 'MP3 / Audio Only' || text === 'Quality / 1080p') {
           btn.addEventListener('click', expand)
+        }
+      })
+    }
+
+    // Enable expand button after user interacts with Snapgram input box; expand on click, minimize after 5s
+    if (iframe && iframe.classList.contains('iframe-crop-snapgram') && iframeContainer) {
+      let collapseTimer = null
+      let hasInteracted = false
+      const expandBtn = document.getElementById('snapgram-expand-btn')
+
+      const setBtnEnabled = (enabled) => {
+        if (!expandBtn) return
+        expandBtn.disabled = !enabled
+        expandBtn.classList.toggle('opacity-50', !enabled)
+        expandBtn.classList.toggle('cursor-not-allowed', !enabled)
+        expandBtn.classList.toggle('hover:bg-pink-500/10', enabled)
+        expandBtn.classList.toggle('active:scale-95', enabled)
+        expandBtn.classList.toggle('cursor-pointer', enabled)
+      }
+
+      const minimizeSnapgram = () => {
+        if (collapseTimer) {
+          clearTimeout(collapseTimer)
+          collapseTimer = null
+        }
+        iframeContainer.classList.remove('h-[480px]', 'sm:h-[465px]')
+        iframeContainer.classList.add('h-[140px]', 'sm:h-[84px]')
+        iframe.classList.remove('is-expanded')
+      }
+
+      window.addEventListener('blur', () => {
+        if (document.activeElement === iframe && !hasInteracted) {
+          hasInteracted = true
+          setBtnEnabled(true)
+        }
+      })
+
+      if (expandBtn) {
+        expandBtn.addEventListener('click', () => {
+          if (!hasInteracted) return
+          iframeContainer.classList.remove('h-[140px]', 'sm:h-[84px]')
+          iframeContainer.classList.add('h-[480px]', 'sm:h-[465px]')
+          iframe.classList.add('is-expanded')
+          if (collapseTimer) clearTimeout(collapseTimer)
+          collapseTimer = setTimeout(minimizeSnapgram, 5000)
+        })
+      }
+
+      document.querySelectorAll('button').forEach(btn => {
+        if (btn.textContent.includes('Refresh Engine')) {
+          btn.addEventListener('click', () => {
+            hasInteracted = false
+            setBtnEnabled(false)
+            minimizeSnapgram()
+          })
         }
       })
     }
