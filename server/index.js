@@ -175,6 +175,56 @@ function runYtDlpJson(url) {
   });
 }
 
+function runCommand(bin, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code === 0) resolve(stdout);
+      else reject(new Error(stderr.trim() || `${bin} exited with code ${code}`));
+    });
+  });
+}
+
+/** Ensure MP4 uses universal H.264 + AAC so Windows Media Player, macOS, and iOS play it natively. */
+async function ensureUniversalMp4(filePath) {
+  try {
+    const out = await runCommand('ffprobe', [
+      '-v', 'error',
+      '-show_entries', 'stream=codec_type,codec_name',
+      '-of', 'csv=p=0',
+      filePath
+    ]);
+    let vCodec = '';
+    let aCodec = '';
+    for (const line of out.split(/\r?\n/)) {
+      const [type, codec] = line.trim().split(',');
+      if (type === 'video' && !vCodec) vCodec = codec || '';
+      if (type === 'audio' && !aCodec) aCodec = codec || '';
+    }
+    const videoOk = !vCodec || vCodec === 'h264';
+    const audioOk = !aCodec || aCodec === 'aac';
+    if (videoOk && audioOk) return;
+
+    const fixedPath = `${filePath}.fixed.mp4`;
+    const ffArgs = ['-y', '-i', filePath];
+    ffArgs.push(...(videoOk ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p']));
+    if (aCodec) {
+      ffArgs.push(...(audioOk ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', '192k']));
+    }
+    ffArgs.push('-movflags', '+faststart', fixedPath);
+
+    await runCommand('ffmpeg', ffArgs);
+    fs.renameSync(fixedPath, filePath);
+  } catch {
+    // Keep original file if ffprobe/ffmpeg fallback fails
+  }
+}
+
 function handleDownload(req, res, url, type, quality) {
   const isMp3 = type === 'mp3';
   const safeQuality = isMp3
@@ -225,7 +275,7 @@ function handleDownload(req, res, url, type, quality) {
     if (!res.headersSent) json(res, 500, { error: `Converter error: ${err.message}` });
   });
 
-  child.on('close', (code) => {
+  child.on('close', async (code) => {
     if (aborted) return;
     if (code !== 0 || !fs.existsSync(targetFile)) {
       cleanup();
@@ -233,6 +283,14 @@ function handleDownload(req, res, url, type, quality) {
         json(res, 422, { error: stderr.split('\n').pop() || 'Unable to convert this URL.' });
       }
       return;
+    }
+
+    if (!isMp3) {
+      await ensureUniversalMp4(targetFile);
+      if (aborted) {
+        cleanup();
+        return;
+      }
     }
 
     const cached = infoCache.get(url);
