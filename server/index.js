@@ -28,7 +28,7 @@ export function isYouTubeUrl(raw) {
 }
 
 function getYtDlpBaseArgs(url) {
-  const args = ['--no-playlist', '--no-warnings'];
+  const args = ['--no-playlist', '--no-warnings', '--socket-timeout', '15'];
   if (isYouTubeUrl(url)) {
     if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) {
       args.push('--cookies', COOKIES_FILE);
@@ -128,7 +128,12 @@ function sanitizeFilename(name) {
 
 function runYtDlpJson(url) {
   return new Promise((resolve, reject) => {
-    const child = spawn(YTDLP_BIN, ['-J', ...getYtDlpBaseArgs(url), url], {
+    const infoArgs = ['-J', ...getYtDlpBaseArgs(url)];
+    if (isYouTubeUrl(url)) {
+      infoArgs.push('--extractor-args', 'youtube:skip=hls,dash,translated_subs');
+    }
+    infoArgs.push(url);
+    const child = spawn(YTDLP_BIN, infoArgs, {
       stdio: ['ignore', 'pipe', 'pipe']
     });
     let stdout = '';
@@ -136,7 +141,7 @@ function runYtDlpJson(url) {
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
       reject(new Error('Metadata lookup timed out'));
-    }, 20_000);
+    }, 45_000);
 
     child.stdout.on('data', (d) => { stdout += d; });
     child.stderr.on('data', (d) => { stderr += d; });

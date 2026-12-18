@@ -97,7 +97,7 @@
 
     isLoading = true;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 22_000);
+    const timeout = setTimeout(() => controller.abort(), 50_000);
 
     try {
       const res = await fetch(`${apiBase}/api/info?url=${encodeURIComponent(trimmed)}`, {
