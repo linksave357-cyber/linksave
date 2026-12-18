@@ -18,13 +18,24 @@ if (process.env.YT_COOKIES_B64) {
   fs.writeFileSync(COOKIES_FILE, process.env.YT_COOKIES);
 }
 
-function getYtDlpBaseArgs() {
-  const args = ['--no-playlist', '--no-warnings'];
-  if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) {
-    args.push('--cookies', COOKIES_FILE);
+export function isYouTubeUrl(raw) {
+  try {
+    const host = new URL(raw).hostname.toLowerCase();
+    return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host);
+  } catch {
+    return false;
   }
-  if (YT_PROXY) {
-    args.push('--proxy', YT_PROXY);
+}
+
+function getYtDlpBaseArgs(url) {
+  const args = ['--no-playlist', '--no-warnings'];
+  if (isYouTubeUrl(url)) {
+    if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) {
+      args.push('--cookies', COOKIES_FILE);
+    }
+    if (YT_PROXY) {
+      args.push('--proxy', YT_PROXY);
+    }
   }
   return args;
 }
@@ -117,7 +128,7 @@ function sanitizeFilename(name) {
 
 function runYtDlpJson(url) {
   return new Promise((resolve, reject) => {
-    const child = spawn(YTDLP_BIN, ['-J', ...getYtDlpBaseArgs(), url], {
+    const child = spawn(YTDLP_BIN, ['-J', ...getYtDlpBaseArgs(url), url], {
       stdio: ['ignore', 'pipe', 'pipe']
     });
     let stdout = '';
@@ -171,7 +182,7 @@ function handleDownload(req, res, url, type, quality) {
 
   const args = isMp3
     ? [
-        ...getYtDlpBaseArgs(),
+        ...getYtDlpBaseArgs(url),
         '-x',
         '--audio-format', 'mp3',
         '--audio-quality', `${safeQuality}K`,
@@ -179,7 +190,7 @@ function handleDownload(req, res, url, type, quality) {
         url
       ]
     : [
-        ...getYtDlpBaseArgs(),
+        ...getYtDlpBaseArgs(url),
         '-f', `bv*[height<=${safeQuality}][vcodec^=avc]+ba[acodec^=mp4a]/b[height<=${safeQuality}][vcodec^=avc][ext=mp4]/bv*[height<=${safeQuality}][ext=mp4]+ba[ext=m4a]/bv*[height<=${safeQuality}]+ba/b`,
         '--merge-output-format', 'mp4',
         '-o', outTemplate,

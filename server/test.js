@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createServer, validatePublicUrl } from './index.js';
+import { createServer, validatePublicUrl, isYouTubeUrl } from './index.js';
 
 // 1. Unit checks for URL / SSRF validation
 assert.equal(validatePublicUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
@@ -9,6 +9,11 @@ assert.equal(validatePublicUrl('http://127.0.0.1/admin'), null);
 assert.equal(validatePublicUrl('http://169.254.169.254/latest/meta-data/'), null);
 assert.equal(validatePublicUrl('http://192.168.1.1/'), null);
 assert.equal(validatePublicUrl('not-a-url'), null);
+
+assert.equal(isYouTubeUrl('https://youtu.be/xJpYNmc-lko'), true);
+assert.equal(isYouTubeUrl('https://www.youtube.com/watch?v=xJpYNmc-lko'), true);
+assert.equal(isYouTubeUrl('https://www.instagram.com/reel/abc/'), false);
+assert.equal(isYouTubeUrl('https://www.tiktok.com/@user/video/123'), false);
 
 // 2. Integration checks against live HTTP server
 const server = createServer();
