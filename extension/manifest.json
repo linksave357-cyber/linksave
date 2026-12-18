@@ -1,15 +1,19 @@
 {
   "manifest_version": 3,
   "name": "LinkSave - Video & Audio Downloader",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "One-click video and audio downloader button on YouTube & Instagram. Download HD MP4 and MP3 instantly.",
   "permissions": [
-    "activeTab"
+    "activeTab",
+    "downloads"
   ],
   "host_permissions": [
     "*://*.youtube.com/*",
     "*://*.instagram.com/*"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "LinkSave Video Downloader",
     "default_popup": "popup.html",
