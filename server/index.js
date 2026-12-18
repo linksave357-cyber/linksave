@@ -196,23 +196,24 @@ async function ensureUniversalMp4(filePath) {
     const out = await runCommand('ffprobe', [
       '-v', 'error',
       '-show_entries', 'stream=codec_type,codec_name',
-      '-of', 'csv=p=0',
+      '-of', 'json',
       filePath
     ]);
-    let vCodec = '';
-    let aCodec = '';
-    for (const line of out.split(/\r?\n/)) {
-      const [type, codec] = line.trim().split(',');
-      if (type === 'video' && !vCodec) vCodec = codec || '';
-      if (type === 'audio' && !aCodec) aCodec = codec || '';
-    }
+    const streams = JSON.parse(out).streams || [];
+    const vStream = streams.find((s) => s.codec_type === 'video');
+    const aStream = streams.find((s) => s.codec_type === 'audio');
+    const vCodec = vStream?.codec_name || '';
+    const aCodec = aStream?.codec_name || '';
+
     const videoOk = !vCodec || vCodec === 'h264';
     const audioOk = !aCodec || aCodec === 'aac';
     if (videoOk && audioOk) return;
 
     const fixedPath = `${filePath}.fixed.mp4`;
     const ffArgs = ['-y', '-i', filePath];
-    ffArgs.push(...(videoOk ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p']));
+    if (vCodec) {
+      ffArgs.push(...(videoOk ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p']));
+    }
     if (aCodec) {
       ffArgs.push(...(audioOk ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', '192k']));
     }
@@ -220,8 +221,8 @@ async function ensureUniversalMp4(filePath) {
 
     await runCommand('ffmpeg', ffArgs);
     fs.renameSync(fixedPath, filePath);
-  } catch {
-    // Keep original file if ffprobe/ffmpeg fallback fails
+  } catch (err) {
+    console.error('ensureUniversalMp4 skipped:', err?.message || err);
   }
 }
 
