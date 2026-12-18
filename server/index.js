@@ -7,6 +7,27 @@ import crypto from 'node:crypto';
 
 const PORT = Number(process.env.PORT || 7860);
 const YTDLP_BIN = process.env.YTDLP_BIN || 'yt-dlp';
+const YT_PROXY = (process.env.YT_PROXY || '').trim();
+
+let COOKIES_FILE = '';
+if (process.env.YT_COOKIES_B64) {
+  COOKIES_FILE = path.join(os.tmpdir(), 'linksave-yt-cookies.txt');
+  fs.writeFileSync(COOKIES_FILE, Buffer.from(process.env.YT_COOKIES_B64.trim(), 'base64').toString('utf8'));
+} else if (process.env.YT_COOKIES) {
+  COOKIES_FILE = path.join(os.tmpdir(), 'linksave-yt-cookies.txt');
+  fs.writeFileSync(COOKIES_FILE, process.env.YT_COOKIES);
+}
+
+function getYtDlpBaseArgs() {
+  const args = ['--no-playlist', '--no-warnings'];
+  if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) {
+    args.push('--cookies', COOKIES_FILE);
+  }
+  if (YT_PROXY) {
+    args.push('--proxy', YT_PROXY);
+  }
+  return args;
+}
 
 if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
   const wingetLinks = path.join(process.env.LOCALAPPDATA, 'Microsoft', 'WinGet', 'Links');
@@ -96,7 +117,7 @@ function sanitizeFilename(name) {
 
 function runYtDlpJson(url) {
   return new Promise((resolve, reject) => {
-    const child = spawn(YTDLP_BIN, ['-J', '--no-playlist', '--no-warnings', url], {
+    const child = spawn(YTDLP_BIN, ['-J', ...getYtDlpBaseArgs(), url], {
       stdio: ['ignore', 'pipe', 'pipe']
     });
     let stdout = '';
@@ -150,8 +171,7 @@ function handleDownload(req, res, url, type, quality) {
 
   const args = isMp3
     ? [
-        '--no-playlist',
-        '--no-warnings',
+        ...getYtDlpBaseArgs(),
         '-x',
         '--audio-format', 'mp3',
         '--audio-quality', `${safeQuality}K`,
@@ -159,8 +179,7 @@ function handleDownload(req, res, url, type, quality) {
         url
       ]
     : [
-        '--no-playlist',
-        '--no-warnings',
+        ...getYtDlpBaseArgs(),
         '-f', `bv*[height<=${safeQuality}][vcodec^=avc]+ba[acodec^=mp4a]/b[height<=${safeQuality}][vcodec^=avc][ext=mp4]/bv*[height<=${safeQuality}][ext=mp4]+ba[ext=m4a]/bv*[height<=${safeQuality}]+ba/b`,
         '--merge-output-format', 'mp4',
         '-o', outTemplate,
