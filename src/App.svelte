@@ -7,8 +7,6 @@
   import SupportedPlatforms from './components/SupportedPlatforms.svelte';
   import FAQ from './components/FAQ.svelte';
   import Footer from './components/Footer.svelte';
-  import AdBanner from './components/AdBanner.svelte';
-  import BottomBanners from './components/BottomBanners.svelte';
   import LegalModal from './components/LegalModal.svelte';
   import VpnAffiliateBanner from './components/VpnAffiliateBanner.svelte';
 
@@ -38,18 +36,8 @@
     <!-- Official Microsoft Edge Extension Showcase -->
     <EdgeExtensionSection />
 
-    <!-- Top Banner: Dynamic Leaderboard -->
-    <section class="max-w-7xl mx-auto px-4">
-      <AdBanner slotType="leaderboard" type="ad" />
-    </section>
-
     <!-- 3-Step Process -->
     <HowItWorks />
-
-    <!-- Partner Banner: 720x90 Animated GIF Referral Unit -->
-    <section class="max-w-7xl mx-auto px-4">
-      <AdBanner slotType="leaderboard" type="referral" />
-    </section>
 
     <!-- Value Propositions & Features -->
     <Features />
@@ -60,21 +48,8 @@
     <!-- High-Yield VPN Affiliate Guide & Speed Optimization -->
     <VpnAffiliateBanner />
 
-    <!-- Content Banner: Dynamic Rectangle -->
-    <section class="max-w-7xl mx-auto px-4">
-      <AdBanner slotType="rectangle" type="ad" />
-    </section>
-
-    <!-- Mid-Page Banner: Dynamic Leaderboard -->
-    <section class="max-w-7xl mx-auto px-4">
-      <AdBanner slotType="leaderboard" type="ad" />
-    </section>
-
     <!-- Frequently Asked Questions -->
     <FAQ />
-
-    <!-- Bottom Adsterra Banner Units -->
-    <BottomBanners />
   </main>
 
   <!-- Footer with Legal & Internal Tool Links -->
