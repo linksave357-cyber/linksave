@@ -100,7 +100,7 @@
             class="ad-iframe"
             scrolling="no"
             loading="lazy"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+           
           ></iframe>
         {/if}
       </div>
@@ -152,7 +152,7 @@
             class="ad-iframe"
             scrolling="no"
             loading="lazy"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+           
           ></iframe>
         {/if}
       </div>

@@ -1,14 +1,8 @@
 // Configuration settings for LinkSave & ReClip Backend Integration
 
 export const CONFIG = {
-  // CnvMP3 Ad-free Converter (https://cnvmp3.com/v55)
-  cnvmp3Url: 'https://cnvmp3.com/v55',
-  // YT-Ai YouTube Converter (https://melamrahul.github.io/yt-ai/en/)
-  ytAiUrl: 'https://melamrahul.github.io/yt-ai/en/',
-  reclipUrl: import.meta?.env?.VITE_RECLIP_URL || 'https://cnvmp3.com/v55',
-  
-  // Integration Mode: 'api' | 'iframe' | 'local'
-  mode: import.meta?.env?.VITE_INTEGRATION_MODE || 'local',
+  // Native Media Converter API (set VITE_API_URL for production, e.g. https://api.linksaves.com)
+  apiUrl: (import.meta?.env?.VITE_API_URL || 'http://localhost:7860').replace(/\/+$/, ''),
 
   // Adsterra Smartlink (smart-link-3466727)
   smartlinkUrl: 'https://garretebonylosing.com/jhky4egutd?key=d9ca9399efd5ec18febfadefd48f7ed5',

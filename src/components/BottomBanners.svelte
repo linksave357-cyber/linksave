@@ -1,5 +1,13 @@
 <script>
+  import { onMount } from 'svelte';
   import { CONFIG } from '../lib/config.js';
+
+  let isLocalhost = false;
+  onMount(() => {
+    isLocalhost =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+  });
 
   /**
    * @param {string} key
@@ -41,6 +49,7 @@
   }
 </script>
 
+{#if !isLocalhost}
 <section id="bottom-banners" class="max-w-7xl mx-auto px-4 my-10" aria-label="Sponsored Content">
   <div class="border-t border-slate-900 pt-8 mb-6 text-center">
     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-800 text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
@@ -65,7 +74,6 @@
           class="border-0 overflow-hidden block"
           scrolling="no"
           loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
         ></iframe>
       </div>
     </div>
@@ -85,7 +93,6 @@
           class="border-0 overflow-hidden block"
           scrolling="no"
           loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
         ></iframe>
       </div>
     </div>
@@ -108,7 +115,6 @@
           class="border-0 overflow-hidden block"
           scrolling="no"
           loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
         ></iframe>
       </div>
     </div>
@@ -128,7 +134,6 @@
           class="border-0 overflow-hidden block"
           scrolling="no"
           loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
         ></iframe>
       </div>
     </div>
@@ -148,9 +153,9 @@
           class="border-0 overflow-hidden block"
           scrolling="no"
           loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
         ></iframe>
       </div>
     </div>
   </div>
 </section>
+{/if}
