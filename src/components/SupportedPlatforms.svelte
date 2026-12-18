@@ -2,14 +2,12 @@
   import { CheckCircle2, ShieldAlert } from 'lucide-svelte';
 
   const platforms = [
-    { name: 'YouTube to MP3', tag: '320kbps Audio', bgColor: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400', icon: '🎧', formats: '320kbps Audio Stream', url: '/youtube-to-mp3/' },
-    { name: 'YouTube to MP4', tag: '1080p Full HD', bgColor: 'bg-blue-500/10 border-blue-500/20 text-blue-400', icon: '🎬', formats: 'HD & 1080p MP4', url: '/youtube-to-mp4/' },
-    { name: 'YouTube Shorts', tag: 'Vertical Video', bgColor: 'bg-red-600/10 border-red-600/20 text-red-400', icon: '⚡', formats: 'Full HD Shorts', url: '/youtube-shorts-downloader/' },
-    { name: 'YouTube Video', tag: 'HD & 4K MP4', bgColor: 'bg-red-500/10 border-red-500/20 text-red-400', icon: '▶️', formats: 'Up to 4K MP4', url: '/youtube-video-downloader/' },
+    { name: 'Instagram Reels', tag: 'Reels & Posts', bgColor: 'bg-pink-500/10 border-pink-500/20 text-pink-400', icon: '📸', formats: '1080p H.264 MP4', url: '/instagram-reels-downloader/' },
     { name: 'TikTok', tag: 'No Watermark', bgColor: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400', icon: '🎵', formats: 'HD Video & MP3', url: '/tiktok-video-downloader-no-watermark/' },
-    { name: 'Instagram', tag: 'Reels & Stories', bgColor: 'bg-pink-500/10 border-pink-500/20 text-pink-400', icon: '📸', formats: '1080p MP4', url: '/instagram-reels-downloader/' },
     { name: 'Facebook', tag: 'Public Videos', bgColor: 'bg-blue-600/10 border-blue-600/20 text-blue-400', icon: '📘', formats: 'HD & SD MP4', url: '/facebook-video-downloader/' },
-    { name: 'Pinterest', tag: 'Idea Pins', bgColor: 'bg-rose-600/10 border-rose-600/20 text-rose-400', icon: '📌', formats: 'Pin Clips & GIF', url: '/pinterest-video-downloader/' }
+    { name: 'Pinterest', tag: 'Idea Pins', bgColor: 'bg-rose-600/10 border-rose-600/20 text-rose-400', icon: '📌', formats: 'Pin Clips & GIF', url: '/pinterest-video-downloader/' },
+    { name: 'LinkedIn', tag: 'Feed Videos', bgColor: 'bg-sky-600/10 border-sky-600/20 text-sky-400', icon: '💼', formats: 'HD MP4 Posts', url: '/linkedin-video-downloader/' },
+    { name: 'About LinkSave', tag: 'Mission & Trust', bgColor: 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400', icon: '📖', formats: 'Creator Utility', url: '/about/' }
   ];
 </script>
 

@@ -6,28 +6,28 @@
 
   const faqs = [
     {
-      q: 'How to use LinkSave as a YouTube to MP3 converter online?',
-      a: 'To convert video to MP3, copy the YouTube video or Shorts link from your browser or mobile app, paste it into the LinkSave search box, and select the MP3 audio format. Our free online audio converter extracts high-quality 320kbps MP3 audio in seconds.'
+      q: 'Which social platforms does LinkSave support?',
+      a: 'LinkSave supports public video and audio archiving for Instagram Reels & Posts, TikTok (without watermark), Facebook public videos, Pinterest video pins, and LinkedIn feed videos.'
     },
     {
-      q: 'How to convert YouTube to MP4 in 1080p Full HD online?',
-      a: 'Copy the YouTube video URL, paste it into LinkSave, and select MP4 format. You can download videos in original high resolutions including 1080p Full HD, 720p, or 4K with no watermark and zero compression.'
+      q: 'Why does LinkSave convert videos to H.264 MP4?',
+      a: 'Some social platforms encode clips in AV1 or VP9, which can show "Missing codec" on Windows Media Player or older iPhones. LinkSave automatically standardizes output to universal H.264 + AAC MP4 so files play everywhere.'
     },
     {
-      q: 'How do I download YouTube Shorts on mobile phones?',
-      a: 'LinkSave is an optimized YouTube video downloader for mobile. On iPhone (Safari) or Android (Chrome), tap Share on any YouTube Shorts video, select "Copy link", paste it into LinkSave, and tap Download.'
+      q: 'Can I extract MP3 audio from my own social clips?',
+      a: 'Yes! Select MP3 Audio and choose your preferred bitrate (up to 320kbps) to archive the audio track for personal listening, podcasts, or creator backups.'
     },
     {
-      q: 'Can I save my own YouTube videos for offline backup?',
-      a: 'Yes! Content creators and users can easily save their own YouTube videos and download their YouTube Shorts for offline backup, archiving, or repurposing audio tracks without installing any software.'
+      q: 'Does LinkSave work on iPhone and Android browsers?',
+      a: 'Yes. LinkSave runs in Safari on iOS and Chrome on Android with no software or app installation required.'
     },
     {
-      q: 'What audio bitrates are supported for YouTube to MP3 conversion?',
-      a: 'LinkSave supports multiple audio bitrates up to 320kbps (studio high fidelity), as well as 256kbps, 192kbps, and 128kbps, giving you the best balance between audio quality and file size.'
+      q: 'Do I need an account or login to use LinkSave?',
+      a: 'No registration or social media login is required. LinkSave only processes public URLs and does not store your conversion history.'
     },
     {
-      q: 'Do I need an account or subscription to use LinkSave?',
-      a: 'No registration is required to get started. Standard access includes daily limits on video downloads, with optional subscription plans for unlimited downloads.'
+      q: 'What content is permitted under LinkSave Terms of Service?',
+      a: 'LinkSave is intended strictly for backing up your own content, public domain clips, Creative Commons media, and content you have explicit permission to archive.'
     }
   ];
 

@@ -1,14 +1,14 @@
 <script>
   import Navbar from './components/Navbar.svelte';
   import Hero from './components/Hero.svelte';
-  import EdgeExtensionSection from './components/EdgeExtensionSection.svelte';
   import HowItWorks from './components/HowItWorks.svelte';
   import Features from './components/Features.svelte';
   import SupportedPlatforms from './components/SupportedPlatforms.svelte';
+  import MediaGuides from './components/MediaGuides.svelte';
   import FAQ from './components/FAQ.svelte';
   import Footer from './components/Footer.svelte';
+  import CookieConsent from './components/CookieConsent.svelte';
   import LegalModal from './components/LegalModal.svelte';
-  import VpnAffiliateBanner from './components/VpnAffiliateBanner.svelte';
 
   /** @type {'privacy' | 'terms' | 'about' | 'contact' | null} */
   let activeModal = null;
@@ -33,20 +33,17 @@
   <main>
     <Hero />
 
-    <!-- Official Microsoft Edge Extension Showcase -->
-    <EdgeExtensionSection />
-
     <!-- 3-Step Process -->
     <HowItWorks />
 
     <!-- Value Propositions & Features -->
     <Features />
 
-    <!-- Dedicated Platform Converters Grid (Internal Crawl & User Discovery) -->
+    <!-- Dedicated Platform Converters Grid -->
     <SupportedPlatforms />
 
-    <!-- High-Yield VPN Affiliate Guide & Speed Optimization -->
-    <VpnAffiliateBanner />
+    <!-- Creator Editorial Guides -->
+    <MediaGuides />
 
     <!-- Frequently Asked Questions -->
     <FAQ />
@@ -54,6 +51,8 @@
 
   <!-- Footer with Legal & Internal Tool Links -->
   <Footer />
+
+  <CookieConsent />
 
   <!-- Legal & Policy Modal (Fallback) -->
   {#if activeModal}

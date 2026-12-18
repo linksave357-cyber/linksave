@@ -3,43 +3,43 @@
 
   const features = [
     {
-      title: 'High Definition Quality',
-      description: 'Save videos in original full resolution up to 1080p Full HD, 2K, and 4K without quality loss.',
+      title: 'Universal H.264 MP4 Output',
+      description: 'Automatically standardizes streams into universal H.264 MP4 + AAC so clips play natively on Windows, macOS, iOS, and Android.',
       icon: Sparkles,
       color: 'text-amber-400',
       bg: 'bg-amber-500/10'
     },
     {
-      title: 'YouTube to MP3 320kbps',
-      description: 'Convert video to MP3 with our free online audio converter and extract high-bitrate 320kbps audio files.',
+      title: 'High-Bitrate MP3 Extraction',
+      description: 'Convert supported public clips into clean 128kbps–320kbps MP3 audio files for personal listening or podcast backups.',
       icon: Music,
       color: 'text-purple-400',
       bg: 'bg-purple-500/10'
     },
     {
-      title: 'YouTube Shorts Downloader',
-      description: 'Download your YouTube Shorts and vertical videos in clean Full HD MP4 format with fast speeds.',
+      title: 'Clean Social Clip Archiving',
+      description: 'Save your public TikTok, Instagram Reels, Facebook, Pinterest, and LinkedIn posts cleanly in original aspect ratios.',
       icon: Zap,
       color: 'text-blue-400',
       bg: 'bg-blue-500/10'
     },
     {
-      title: 'YouTube Downloader for Mobile',
-      description: 'Fully responsive for smartphones—download videos & MP3 seamlessly on iPhone (Safari) and Android (Chrome).',
+      title: 'Mobile-First Web Utility',
+      description: 'Works directly in Safari on iPhone and Chrome on Android—no desktop software or third-party app installation required.',
       icon: Smartphone,
       color: 'text-cyan-400',
       bg: 'bg-cyan-500/10'
     },
     {
-      title: 'Flexible Plans & Instant Access',
-      description: 'Daily limits on video downloads for standard access, optional subscription plans for unlimited downloads, and no registration required.',
+      title: 'No Account Required',
+      description: 'Start archiving immediately with zero sign-ups, zero login credentials, and zero conversion history stored.',
       icon: Infinity,
       color: 'text-emerald-400',
       bg: 'bg-emerald-500/10'
     },
     {
-      title: 'Safe Offline Backups',
-      description: 'Easily save your own YouTube videos for offline viewing or backup. No logs stored and no software needed.',
+      title: 'Creator Backup & Fair Use',
+      description: 'Built for content creators and teams archiving their own published reels, presentations, and authorized public media.',
       icon: Lock,
       color: 'text-rose-400',
       bg: 'bg-rose-500/10'

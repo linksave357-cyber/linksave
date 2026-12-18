@@ -40,26 +40,23 @@
       </div>
 
       <div>
-        <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Video Downloaders</h4>
+        <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Social Media Tools</h4>
         <ul class="space-y-2 text-xs">
-          <li><a href="/youtube-video-downloader/" class="hover:text-white hover:underline transition">YouTube Video Downloader</a></li>
-          <li><a href="/youtube-shorts-downloader/" class="hover:text-white hover:underline transition">YouTube Shorts Downloader</a></li>
-          <li><a href="/tiktok-video-downloader-no-watermark/" class="hover:text-white hover:underline transition">TikTok Downloader (No Watermark)</a></li>
-          <li><a href="/instagram-reels-downloader/" class="hover:text-white hover:underline transition">Instagram Reels Downloader</a></li>
-          <li><a href="/facebook-video-downloader/" class="hover:text-white hover:underline transition">Facebook Video Downloader</a></li>
-          <li><a href="/pinterest-video-downloader/" class="hover:text-white hover:underline transition">Pinterest Video Downloader</a></li>
-          <li><a href="/linkedin-video-downloader/" class="hover:text-white hover:underline transition">LinkedIn Video Downloader</a></li>
+          <li><a href="/instagram-reels-downloader/" class="hover:text-white hover:underline transition">Instagram Reels Saver</a></li>
+          <li><a href="/tiktok-video-downloader-no-watermark/" class="hover:text-white hover:underline transition">TikTok Saver (No Watermark)</a></li>
+          <li><a href="/facebook-video-downloader/" class="hover:text-white hover:underline transition">Facebook Video Saver</a></li>
+          <li><a href="/pinterest-video-downloader/" class="hover:text-white hover:underline transition">Pinterest Pin Saver</a></li>
+          <li><a href="/linkedin-video-downloader/" class="hover:text-white hover:underline transition">LinkedIn Video Saver</a></li>
         </ul>
       </div>
 
       <div>
-        <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Audio &amp; Converters</h4>
+        <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Resources</h4>
         <ul class="space-y-2 text-xs">
-          <li><a href="/youtube-to-mp3/" class="hover:text-white hover:underline transition">YouTube to MP3 (320kbps)</a></li>
-          <li><a href="/youtube-to-mp4/" class="hover:text-white hover:underline transition">YouTube to MP4 (1080p HD)</a></li>
-          <li><a href="/how-to-download-youtube-videos/" class="hover:text-white hover:underline transition">Download Guide &amp; FAQ</a></li>
-          <li><button on:click={() => scrollToSection('downloader')} class="hover:text-white hover:underline transition text-left cursor-pointer">Live Converter Engine</button></li>
-          <li><button on:click={() => scrollToSection('platforms')} class="hover:text-white hover:underline transition text-left cursor-pointer">Supported Formats</button></li>
+          <li><button on:click={() => scrollToSection('guides')} class="hover:text-white hover:underline transition text-left cursor-pointer">Media Format Guides</button></li>
+          <li><button on:click={() => scrollToSection('downloader')} class="hover:text-white hover:underline transition text-left cursor-pointer">Online Media Converter</button></li>
+          <li><button on:click={() => scrollToSection('platforms')} class="hover:text-white hover:underline transition text-left cursor-pointer">Supported Platforms</button></li>
+          <li><button on:click={() => scrollToSection('faq')} class="hover:text-white hover:underline transition text-left cursor-pointer">Frequently Asked Questions</button></li>
         </ul>
       </div>
 

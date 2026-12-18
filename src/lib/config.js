@@ -16,10 +16,10 @@ export const CONFIG = {
     zoneId: '292461'
   },
 
-  // High-Yield Affiliate Partnerships (VPN, Privacy & Speed)
+  // High-Yield Affiliate Partnerships (disabled for clean AdSense review)
   affiliate: {
     vpn: {
-      enabled: true,
+      enabled: false,
       provider: 'NordVPN',
       badge: 'Recommended for HD Media & Privacy',
       title: 'Fast & Anonymous Video Downloads',

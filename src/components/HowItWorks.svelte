@@ -4,9 +4,9 @@
   const steps = [
     {
       number: '01',
-      title: '1. Paste Link',
-      subtitle: 'Copy Video or Shorts URL',
-      description: 'Copy the URL of any YouTube video, YouTube Shorts, or supported media link, then paste it into LinkSave.',
+      title: '1. Paste Public Link',
+      subtitle: 'Copy Reel, Pin, or Post URL',
+      description: 'Copy the URL of your public Instagram Reel, TikTok clip, Facebook, Pinterest, or LinkedIn video and paste it into LinkSave.',
       icon: Clipboard,
       gradient: 'from-blue-500 to-indigo-500'
     },

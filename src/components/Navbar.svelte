@@ -44,28 +44,10 @@
       <!-- Desktop Navigation -->
       <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
         <a 
-          href="{baseUrl}youtube-to-mp3/"
+          href="{baseUrl}instagram-reels-downloader/"
           class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
         >
-          YouTube to MP3
-        </a>
-        <a 
-          href="{baseUrl}youtube-to-mp4/"
-          class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
-        >
-          YouTube to MP4
-        </a>
-        <a 
-          href="{baseUrl}youtube-shorts-downloader/"
-          class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
-        >
-          YouTube Shorts
-        </a>
-        <a 
-          href="{baseUrl}youtube-video-downloader/"
-          class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
-        >
-          Video Downloader
+          Instagram Reels
         </a>
         <a 
           href="{baseUrl}tiktok-video-downloader-no-watermark/"
@@ -74,24 +56,40 @@
           TikTok
         </a>
         <a 
-          href="{baseUrl}instagram-reels-downloader/"
+          href="{baseUrl}facebook-video-downloader/"
           class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
         >
-          Reels
+          Facebook
+        </a>
+        <a 
+          href="{baseUrl}pinterest-video-downloader/"
+          class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
+        >
+          Pinterest
+        </a>
+        <a 
+          href="{baseUrl}linkedin-video-downloader/"
+          class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
+        >
+          LinkedIn
         </a>
         <button
-          on:click={() => scrollToSection('platforms')}
+          on:click={() => scrollToSection('guides')}
           class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors cursor-pointer"
         >
-          All Converters
+          Media Guides
         </button>
         <a 
-          href="https://microsoftedge.microsoft.com/addons/detail/linksave-video-audio-/ipneiigdjchdffpkailbdajdihcpgigd"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="px-3 py-2 text-xs font-semibold text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 rounded-lg transition-colors flex items-center gap-1"
+          href="{baseUrl}about/"
+          class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
         >
-          <span>Edge Add-on</span>
+          About
+        </a>
+        <a 
+          href="{baseUrl}contact/"
+          class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/80 rounded-lg transition-colors"
+        >
+          Contact
         </a>
       </nav>
 
