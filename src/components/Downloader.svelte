@@ -348,7 +348,7 @@
             <input
               type="url"
               bind:value={videoUrl}
-              placeholder="Paste public social video URL (Instagram, TikTok, Facebook, X, Pinterest, LinkedIn...)"
+              placeholder="Paste public social video URL (Instagram, TikTok, Facebook, X, Snapchat, Pinterest, LinkedIn...)"
               aria-label="Video URL"
               required
               class="w-full h-12 sm:h-14 pl-4 pr-24 rounded-xl bg-slate-950 border-2 border-blue-500/60 hover:border-blue-400/80 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/25 shadow-[0_0_20px_rgba(59,130,246,0.18)] focus:shadow-[0_0_28px_rgba(59,130,246,0.32)] text-sm sm:text-base text-white placeholder-slate-400 outline-none transition"
