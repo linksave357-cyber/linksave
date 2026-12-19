@@ -26,8 +26,14 @@
   let isLoading = false;
   let isDownloading = false;
   let errorMessage = "";
-  /** @type {{ title: string; thumbnail: string; duration: number; uploader: string; extractor: string } | null} */
+  /** @type {{ title: string; thumbnail: string; duration: number; uploader: string; extractor: string; downloadToken?: string } | null} */
   let mediaInfo = null;
+  let cfToken = "";
+  let downloadToken = "";
+  /** @type {HTMLDivElement | null} */
+  let turnstileContainer = null;
+  /** @type {any} */
+  let turnstileWidgetId = null;
 
   /** @type {any} */
   let deferredPrompt = null;
@@ -82,16 +88,23 @@
   function clearInput() {
     videoUrl = "";
     mediaInfo = null;
+    downloadToken = "";
     errorMessage = "";
   }
 
   async function handleSubmit() {
     errorMessage = "";
     mediaInfo = null;
+    downloadToken = "";
 
     const trimmed = videoUrl.trim();
     if (!/^https?:\/\/[^\s]+/i.test(trimmed)) {
       errorMessage = "Please paste a valid video URL starting with https:// or http://.";
+      return;
+    }
+
+    if (CONFIG.turnstileSiteKey && !cfToken) {
+      errorMessage = "Please complete the security check before converting.";
       return;
     }
 
@@ -100,7 +113,8 @@
     const timeout = setTimeout(() => controller.abort(), 50_000);
 
     try {
-      const res = await fetch(`${apiBase}/api/info?url=${encodeURIComponent(trimmed)}`, {
+      const tokenParam = cfToken ? `&cfToken=${encodeURIComponent(cfToken)}` : "";
+      const res = await fetch(`${apiBase}/api/info?url=${encodeURIComponent(trimmed)}${tokenParam}`, {
         signal: controller.signal
       });
       const data = await res.json().catch(() => ({}));
@@ -108,6 +122,7 @@
         throw new Error(data.error || `Server returned ${res.status}`);
       }
       mediaInfo = data;
+      downloadToken = data.downloadToken || "";
     } catch (err) {
       if (err?.name === "AbortError") {
         errorMessage = "Request timed out. Please try again.";
@@ -117,11 +132,15 @@
     } finally {
       clearTimeout(timeout);
       isLoading = false;
+      if (typeof window !== "undefined" && window.turnstile && turnstileWidgetId !== null) {
+        window.turnstile.reset(turnstileWidgetId);
+        cfToken = "";
+      }
     }
   }
 
   $: downloadHref = mediaInfo
-    ? `${apiBase}/api/download?url=${encodeURIComponent(videoUrl.trim())}&type=${format}&quality=${quality}`
+    ? `${apiBase}/api/download?url=${encodeURIComponent(videoUrl.trim())}&type=${format}&quality=${quality}${downloadToken ? `&downloadToken=${encodeURIComponent(downloadToken)}` : ""}`
     : "";
 
   async function handleDownload() {
@@ -195,9 +214,44 @@
       window.addEventListener("beforeinstallprompt", onBeforeInstall);
       window.addEventListener("appinstalled", onAppInstalled);
 
+      if (CONFIG.turnstileSiteKey && turnstileContainer) {
+        const renderTurnstile = () => {
+          if (window.turnstile && turnstileContainer && turnstileWidgetId === null) {
+            turnstileWidgetId = window.turnstile.render(turnstileContainer, {
+              sitekey: CONFIG.turnstileSiteKey,
+              theme: "dark",
+              callback: (/** @type {string} */ token) => {
+                cfToken = token;
+              },
+              "expired-callback": () => {
+                cfToken = "";
+              },
+              "error-callback": () => {
+                cfToken = "";
+              }
+            });
+          }
+        };
+
+        if (window.turnstile) {
+          renderTurnstile();
+        } else if (!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
+          const script = document.createElement("script");
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.async = true;
+          script.defer = true;
+          script.onload = renderTurnstile;
+          document.head.appendChild(script);
+        }
+      }
+
       return () => {
         window.removeEventListener("beforeinstallprompt", onBeforeInstall);
         window.removeEventListener("appinstalled", onAppInstalled);
+        if (window.turnstile && turnstileWidgetId !== null) {
+          window.turnstile.remove(turnstileWidgetId);
+          turnstileWidgetId = null;
+        }
       };
     }
   });
@@ -270,7 +324,7 @@
               placeholder="Paste public social video URL (Instagram, TikTok, Facebook, Pinterest, LinkedIn...)"
               aria-label="Video URL"
               required
-              class="w-full h-12 sm:h-14 pl-4 pr-20 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 text-sm sm:text-base text-white placeholder-slate-500 outline-none transition"
+              class="w-full h-12 sm:h-14 pl-4 pr-24 rounded-xl bg-slate-950 border-2 border-blue-500/60 hover:border-blue-400/80 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/25 shadow-[0_0_20px_rgba(59,130,246,0.18)] focus:shadow-[0_0_28px_rgba(59,130,246,0.32)] text-sm sm:text-base text-white placeholder-slate-400 outline-none transition"
             />
             <div class="absolute right-2 flex items-center gap-1">
               {#if videoUrl}
@@ -286,7 +340,7 @@
                 <button
                   type="button"
                   on:click={pasteFromClipboard}
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/30 text-blue-200 text-xs font-semibold transition cursor-pointer"
                 >
                   <ClipboardPaste class="w-3.5 h-3.5" />
                   <span>Paste</span>
@@ -345,6 +399,12 @@
             {/each}
           </select>
         </div>
+
+        {#if CONFIG.turnstileSiteKey}
+          <div class="flex justify-center pt-1">
+            <div bind:this={turnstileContainer}></div>
+          </div>
+        {/if}
       </form>
 
       <!-- Error State -->

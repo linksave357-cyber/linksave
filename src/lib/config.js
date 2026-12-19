@@ -3,6 +3,8 @@
 export const CONFIG = {
   // Native Media Converter API (set VITE_API_URL for production, e.g. https://api.linksaves.com)
   apiUrl: (import.meta.env.VITE_API_URL || 'http://localhost:7860').replace(/\/+$/, ''),
+  // Cloudflare Turnstile Site Key (gates /api/info & /api/download only, never page loads)
+  turnstileSiteKey: (import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim(),
 
   // Adsterra Smartlink (smart-link-3466727)
   smartlinkUrl: 'https://garretebonylosing.com/jhky4egutd?key=d9ca9399efd5ec18febfadefd48f7ed5',

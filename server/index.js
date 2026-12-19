@@ -28,7 +28,7 @@ export function isYouTubeUrl(raw) {
 }
 
 function getYtDlpBaseArgs(url) {
-  const args = ['--no-playlist', '--no-warnings', '--socket-timeout', '15'];
+  const args = ['--no-playlist', '--no-warnings', '--socket-timeout', '15', '--proto', 'http,https'];
   if (isYouTubeUrl(url)) {
     if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) {
       args.push('--cookies', COOKIES_FILE);
@@ -53,13 +53,32 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://linksaves.com,h
 
 const MP3_QUALITIES = new Set(['128', '192', '256', '320']);
 const MP4_QUALITIES = new Set(['360', '480', '720', '1080', '2160']);
+const MAX_CONCURRENT_DOWNLOADS = Number(process.env.MAX_CONCURRENT_DOWNLOADS || 4);
+const MAX_FILESIZE = process.env.MAX_FILESIZE || '250M';
+const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '').trim();
 
-// ponytail: in-memory rate limit & info cache; single-process ceiling, upgrade to Redis if scaled horizontally.
+// ponytail: in-memory rate limit, active download counter & info cache; single-process ceiling.
 const rateMap = new Map();
 const infoCache = new Map();
+let activeDownloads = 0;
+
+export function getClientIp(req) {
+  const xff = req.headers['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    const parts = xff.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
 
 function isRateLimited(ip) {
   const now = Date.now();
+  if (rateMap.size > 1000) {
+    for (const [k, v] of rateMap) {
+      if (now > v.resetAt) rateMap.delete(k);
+    }
+    if (rateMap.size > 10_000) rateMap.clear();
+  }
   const entry = rateMap.get(ip);
   if (!entry || now > entry.resetAt) {
     rateMap.set(ip, { count: 1, resetAt: now + 60_000 });
@@ -69,7 +88,9 @@ function isRateLimited(ip) {
   return entry.count > 25;
 }
 
-/** Validate public http(s) URL and block loopback/private SSRF targets. */
+const ALLOWED_MEDIA_DOMAINS = /(^|\.)(instagram\.com|tiktok\.com|facebook\.com|fb\.watch|pinterest\.com|pin\.it|linkedin\.com)$/;
+
+/** Validate public http(s) URL and restrict to supported social media domains. */
 export function validatePublicUrl(raw) {
   if (!raw || typeof raw !== 'string' || raw.length > 2048) return null;
   let parsed;
@@ -80,20 +101,7 @@ export function validatePublicUrl(raw) {
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
   const host = parsed.hostname.toLowerCase();
-  if (
-    host === 'localhost' ||
-    host === '::1' ||
-    host === '[::1]' ||
-    host === '0.0.0.0' ||
-    host.startsWith('127.') ||
-    host.startsWith('10.') ||
-    host.startsWith('192.168.') ||
-    host.startsWith('169.254.') ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
-    host.endsWith('.local')
-  ) {
-    return null;
-  }
+  if (!ALLOWED_MEDIA_DOMAINS.test(host)) return null;
   return parsed.toString();
 }
 
@@ -112,6 +120,8 @@ function setCors(req, res) {
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-store');
 }
 
 function json(res, status, data) {
@@ -228,7 +238,13 @@ async function ensureUniversalMp4(filePath) {
   }
 }
 
-function handleDownload(req, res, url, type, quality) {
+function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCURRENT_DOWNLOADS) {
+  if (activeDownloads >= maxConcurrent) {
+    json(res, 503, { error: 'Server is busy converting other videos. Please try again shortly.' });
+    return;
+  }
+  activeDownloads += 1;
+
   const isMp3 = type === 'mp3';
   const safeQuality = isMp3
     ? (MP3_QUALITIES.has(quality) ? quality : '320')
@@ -241,6 +257,7 @@ function handleDownload(req, res, url, type, quality) {
   const args = isMp3
     ? [
         ...getYtDlpBaseArgs(url),
+        '--max-filesize', MAX_FILESIZE,
         '-x',
         '--audio-format', 'mp3',
         '--audio-quality', `${safeQuality}K`,
@@ -249,6 +266,7 @@ function handleDownload(req, res, url, type, quality) {
       ]
     : [
         ...getYtDlpBaseArgs(url),
+        '--max-filesize', MAX_FILESIZE,
         '-f', `bv*[height<=${safeQuality}][vcodec^=avc]+ba[acodec^=mp4a]/b[height<=${safeQuality}][vcodec^=avc][ext=mp4]/bv*[height<=${safeQuality}][ext=mp4]+ba[ext=m4a]/bv*[height<=${safeQuality}]+ba/b`,
         '--merge-output-format', 'mp4',
         '-o', outTemplate,
@@ -258,8 +276,13 @@ function handleDownload(req, res, url, type, quality) {
   const child = spawn(YTDLP_BIN, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   let stderr = '';
   let aborted = false;
+  let released = false;
 
   const cleanup = () => {
+    if (!released) {
+      released = true;
+      activeDownloads = Math.max(0, activeDownloads - 1);
+    }
     fs.rmSync(targetFile, { force: true });
   };
 
@@ -313,7 +336,50 @@ function handleDownload(req, res, url, type, quality) {
   });
 }
 
-export function createServer() {
+function signDownloadToken(url, secret) {
+  const exp = Date.now() + 15 * 60_000;
+  const payload = Buffer.from(JSON.stringify({ url, exp })).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyDownloadToken(token, url, secret) {
+  if (!token || typeof token !== 'string') return false;
+  const dot = token.indexOf('.');
+  if (dot <= 0) return false;
+  const payload = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  const expected = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  if (sig.length !== expected.length) return false;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return data.url === url && typeof data.exp === 'number' && Date.now() < data.exp;
+  } catch {
+    return false;
+  }
+}
+
+async function verifyTurnstileToken(token, remoteip, secret) {
+  if (!token || typeof token !== 'string') return false;
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret, response: token, remoteip })
+    });
+    const data = await res.json();
+    return Boolean(data?.success);
+  } catch {
+    return false;
+  }
+}
+
+export function createServer({
+  maxConcurrentDownloads = MAX_CONCURRENT_DOWNLOADS,
+  turnstileSecret = TURNSTILE_SECRET_KEY,
+  verifyTurnstileFn = verifyTurnstileToken
+} = {}) {
   return http.createServer(async (req, res) => {
     setCors(req, res);
     if (req.method === 'OPTIONS') {
@@ -329,7 +395,7 @@ export function createServer() {
       return;
     }
 
-    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+    const ip = getClientIp(req);
     if (isRateLimited(ip)) {
       json(res, 429, { error: 'Too many requests. Please wait a minute and try again.' });
       return;
@@ -342,9 +408,21 @@ export function createServer() {
         return;
       }
 
+      if (turnstileSecret) {
+        const cfToken = reqUrl.searchParams.get('cfToken') || req.headers['x-turnstile-token'];
+        const ok = await verifyTurnstileFn(cfToken, ip, turnstileSecret);
+        if (!ok) {
+          json(res, 403, { error: 'Security check failed. Please complete the captcha and try again.' });
+          return;
+        }
+      }
+
+      const withToken = (data) =>
+        turnstileSecret ? { ...data, downloadToken: signDownloadToken(url, turnstileSecret) } : data;
+
       const cached = infoCache.get(url);
       if (cached && Date.now() < cached.expiresAt) {
-        json(res, 200, cached.data);
+        json(res, 200, withToken(cached.data));
         return;
       }
 
@@ -352,7 +430,7 @@ export function createServer() {
         const data = await runYtDlpJson(url);
         if (infoCache.size >= 200) infoCache.clear();
         infoCache.set(url, { data, expiresAt: Date.now() + 300_000 });
-        json(res, 200, data);
+        json(res, 200, withToken(data));
       } catch (err) {
         json(res, 422, { error: err.message || 'Could not fetch video info.' });
       }
@@ -365,9 +443,21 @@ export function createServer() {
         json(res, 400, { error: 'Please provide a valid public http/https URL.' });
         return;
       }
+
+      if (turnstileSecret) {
+        const dlToken = reqUrl.searchParams.get('downloadToken');
+        const cfToken = reqUrl.searchParams.get('cfToken') || req.headers['x-turnstile-token'];
+        const validDl = verifyDownloadToken(dlToken, url, turnstileSecret);
+        const validCf = !validDl && cfToken ? await verifyTurnstileFn(cfToken, ip, turnstileSecret) : false;
+        if (!validDl && !validCf) {
+          json(res, 403, { error: 'Security check failed. Please complete the captcha and try again.' });
+          return;
+        }
+      }
+
       const type = reqUrl.searchParams.get('type') === 'mp3' ? 'mp3' : 'mp4';
       const quality = reqUrl.searchParams.get('quality') || (type === 'mp3' ? '320' : '1080');
-      handleDownload(req, res, url, type, quality);
+      handleDownload(req, res, url, type, quality, maxConcurrentDownloads);
       return;
     }
 

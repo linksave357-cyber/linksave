@@ -1,9 +1,17 @@
 import assert from 'node:assert/strict';
-import { createServer, validatePublicUrl, isYouTubeUrl, sanitizeFilename } from './index.js';
+import { createServer, validatePublicUrl, isYouTubeUrl, sanitizeFilename, getClientIp } from './index.js';
 
 // 1. Unit checks for URL / SSRF validation
-assert.equal(validatePublicUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-assert.equal(validatePublicUrl('ftp://example.com/file'), null);
+assert.equal(validatePublicUrl('https://www.instagram.com/reel/abc123/'), 'https://www.instagram.com/reel/abc123/');
+assert.equal(validatePublicUrl('https://www.tiktok.com/@user/video/123'), 'https://www.tiktok.com/@user/video/123');
+assert.equal(validatePublicUrl('https://fb.watch/abc123/'), 'https://fb.watch/abc123/');
+assert.equal(validatePublicUrl('https://pin.it/abc123'), 'https://pin.it/abc123');
+assert.equal(validatePublicUrl('https://www.linkedin.com/posts/abc'), 'https://www.linkedin.com/posts/abc');
+assert.equal(validatePublicUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), null);
+assert.equal(validatePublicUrl('https://localtest.me/test'), null);
+assert.equal(validatePublicUrl('http://2130706433/'), null);
+assert.equal(validatePublicUrl('http://[::ffff:127.0.0.1]/'), null);
+assert.equal(validatePublicUrl('ftp://instagram.com/file'), null);
 assert.equal(validatePublicUrl('http://localhost:7860/secret'), null);
 assert.equal(validatePublicUrl('http://127.0.0.1/admin'), null);
 assert.equal(validatePublicUrl('http://169.254.169.254/latest/meta-data/'), null);
@@ -17,6 +25,8 @@ assert.equal(isYouTubeUrl('https://www.tiktok.com/@user/video/123'), false);
 assert.equal(sanitizeFilename('Aapanna Hastham!'), 'linksaves_Aapanna_Hastham');
 assert.equal(sanitizeFilename('641K views 9.1K reactions .. .. .. Aapanna Hastham'), 'linksaves_641K_views_9.1K_reactions');
 assert.equal(sanitizeFilename(''), 'linksaves_media');
+assert.equal(getClientIp({ headers: { 'x-forwarded-for': '1.2.3.4, 203.0.113.9' }, socket: { remoteAddress: '10.0.0.1' } }), '203.0.113.9');
+assert.equal(getClientIp({ headers: {}, socket: { remoteAddress: '127.0.0.1' } }), '127.0.0.1');
 
 // 2. Integration checks against live HTTP server
 const server = createServer();
@@ -34,12 +44,47 @@ try {
   });
   assert.equal(badInfo.status, 400);
   assert.equal(badInfo.headers.get('access-control-allow-origin'), 'http://localhost:5174');
+  assert.equal(badInfo.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(badInfo.headers.get('cache-control'), 'no-store');
 
   const badDownload = await fetch(`${base}/api/download?url=javascript:alert(1)`);
   assert.equal(badDownload.status, 400);
 
   const notFound = await fetch(`${base}/unknown`);
   assert.equal(notFound.status, 404);
+
+  // 3. Concurrency cap returns 503 when saturated
+  const busyServer = createServer({ maxConcurrentDownloads: 0 });
+  await new Promise((resolve) => busyServer.listen(0, '127.0.0.1', resolve));
+  try {
+    const busyBase = `http://127.0.0.1:${busyServer.address().port}`;
+    const busyRes = await fetch(`${busyBase}/api/download?url=https://www.instagram.com/reel/abc123/`);
+    assert.equal(busyRes.status, 503);
+  } finally {
+    busyServer.close();
+  }
+
+  // 4. Turnstile gating on /api/info and /api/download
+  const gatedServer = createServer({
+    turnstileSecret: 'test-secret-key',
+    maxConcurrentDownloads: 0,
+    verifyTurnstileFn: async (token) => token === 'valid-cf-token'
+  });
+  await new Promise((resolve) => gatedServer.listen(0, '127.0.0.1', resolve));
+  try {
+    const gatedBase = `http://127.0.0.1:${gatedServer.address().port}`;
+    const blockedInfo = await fetch(`${gatedBase}/api/info?url=https://www.instagram.com/reel/abc123/`);
+    assert.equal(blockedInfo.status, 403);
+
+    const blockedDl = await fetch(`${gatedBase}/api/download?url=https://www.instagram.com/reel/abc123/`);
+    assert.equal(blockedDl.status, 403);
+
+    const allowedDl = await fetch(`${gatedBase}/api/download?url=https://www.instagram.com/reel/abc123/&cfToken=valid-cf-token`);
+    // Passes Turnstile gate and hits maxConcurrentDownloads=0 (503) instead of 403
+    assert.equal(allowedDl.status, 503);
+  } finally {
+    gatedServer.close();
+  }
 
   console.log('server/test.js: all checks passed');
 } finally {

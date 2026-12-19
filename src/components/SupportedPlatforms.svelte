@@ -1,13 +1,14 @@
 <script>
   import { CheckCircle2, ShieldAlert } from 'lucide-svelte';
+  import PlatformLogo from './PlatformLogo.svelte';
 
   const platforms = [
-    { name: 'Instagram Reels', tag: 'Reels & Posts', bgColor: 'bg-pink-500/10 border-pink-500/20 text-pink-400', icon: '📸', formats: '1080p H.264 MP4', url: '/instagram-reels-downloader/' },
-    { name: 'TikTok', tag: 'No Watermark', bgColor: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400', icon: '🎵', formats: 'HD Video & MP3', url: '/tiktok-video-downloader-no-watermark/' },
-    { name: 'Facebook', tag: 'Public Videos', bgColor: 'bg-blue-600/10 border-blue-600/20 text-blue-400', icon: '📘', formats: 'HD & SD MP4', url: '/facebook-video-downloader/' },
-    { name: 'Pinterest', tag: 'Idea Pins', bgColor: 'bg-rose-600/10 border-rose-600/20 text-rose-400', icon: '📌', formats: 'Pin Clips & GIF', url: '/pinterest-video-downloader/' },
-    { name: 'LinkedIn', tag: 'Feed Videos', bgColor: 'bg-sky-600/10 border-sky-600/20 text-sky-400', icon: '💼', formats: 'HD MP4 Posts', url: '/linkedin-video-downloader/' },
-    { name: 'About LinkSaves', tag: 'Mission & Trust', bgColor: 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400', icon: '📖', formats: 'Creator Utility', url: '/about/' }
+    { id: 'instagram', name: 'Instagram Reels', tag: 'Reels & Posts', bgColor: 'bg-pink-500/10 border-pink-500/20 text-pink-400', formats: '1080p H.264 MP4', url: '/instagram-reels-downloader/' },
+    { id: 'tiktok', name: 'TikTok', tag: 'No Watermark', bgColor: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400', formats: 'HD Video & MP3', url: '/tiktok-video-downloader-no-watermark/' },
+    { id: 'facebook', name: 'Facebook', tag: 'Public Videos', bgColor: 'bg-blue-600/10 border-blue-600/20 text-blue-400', formats: 'HD & SD MP4', url: '/facebook-video-downloader/' },
+    { id: 'pinterest', name: 'Pinterest', tag: 'Idea Pins', bgColor: 'bg-rose-600/10 border-rose-600/20 text-rose-400', formats: 'Pin Clips & GIF', url: '/pinterest-video-downloader/' },
+    { id: 'linkedin', name: 'LinkedIn', tag: 'Feed Videos', bgColor: 'bg-sky-600/10 border-sky-600/20 text-sky-400', formats: 'HD MP4 Posts', url: '/linkedin-video-downloader/' },
+    { id: 'about', name: 'About LinkSaves', tag: 'Mission & Trust', bgColor: 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400', formats: 'Creator Utility', url: '/about/' }
   ];
 </script>
 
@@ -32,8 +33,8 @@
           class="group block relative bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 hover:border-blue-500/50 hover:bg-slate-900 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
         >
           <div class="flex items-start justify-between">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl bg-slate-950 border border-slate-800 shadow-inner group-hover:scale-110 transition-transform">
-              {item.icon}
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-slate-950 border border-slate-800 shadow-inner group-hover:scale-110 transition-transform">
+              <PlatformLogo platform={item.id} className="w-7 h-7 shrink-0" />
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border {item.bgColor}">
               {item.tag}
