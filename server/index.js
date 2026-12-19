@@ -28,7 +28,7 @@ export function isYouTubeUrl(raw) {
 }
 
 function getYtDlpBaseArgs(url) {
-  const args = ['--no-playlist', '--no-warnings', '--socket-timeout', '15', '--proto', 'http,https'];
+  const args = ['--no-playlist', '--no-warnings', '--socket-timeout', '15'];
   if (isYouTubeUrl(url)) {
     if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) {
       args.push('--cookies', COOKIES_FILE);
