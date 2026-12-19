@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createServer, validatePublicUrl, isYouTubeUrl, isInstagramUrl, sanitizeFilename, getClientIp } from './index.js';
+import { createServer, validatePublicUrl, isYouTubeUrl, isInstagramUrl, sanitizeFilename, getClientIp, pickDirectMp4Formats } from './index.js';
 
 // 1. Unit checks for URL / SSRF validation
 assert.equal(validatePublicUrl('https://www.instagram.com/reel/abc123/'), 'https://www.instagram.com/reel/abc123/');
@@ -29,6 +29,19 @@ assert.equal(sanitizeFilename('641K views 9.1K reactions .. .. .. Aapanna Hastha
 assert.equal(sanitizeFilename(''), 'linksaves_media');
 assert.equal(getClientIp({ headers: { 'x-forwarded-for': '1.2.3.4, 203.0.113.9' }, socket: { remoteAddress: '10.0.0.1' } }), '203.0.113.9');
 assert.equal(getClientIp({ headers: {}, socket: { remoteAddress: '127.0.0.1' } }), '127.0.0.1');
+assert.deepEqual(
+  pickDirectMp4Formats({
+    formats: [
+      { ext: 'mp4', vcodec: 'av01.0.05M', acodec: 'mp4a.40.2', height: 1080, url: 'https://cdn.example.com/av1.mp4' },
+      { ext: 'mp4', vcodec: 'avc1.640028', acodec: 'mp4a.40.2', height: 720, url: 'https://cdn.example.com/720.mp4' },
+      { ext: 'mp4', vcodec: 'avc1.640028', acodec: 'mp4a.40.2', height: 1080, url: 'https://cdn.example.com/1080.mp4' }
+    ]
+  }),
+  [
+    { height: 1080, url: 'https://cdn.example.com/1080.mp4' },
+    { height: 720, url: 'https://cdn.example.com/720.mp4' }
+  ]
+);
 
 // 2. Integration checks against live HTTP server
 const server = createServer();

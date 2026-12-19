@@ -9,6 +9,7 @@ const PORT = Number(process.env.PORT || 7860);
 const YTDLP_BIN = process.env.YTDLP_BIN || 'yt-dlp';
 const YT_PROXY = (process.env.YT_PROXY || '').trim();
 const MEDIA_PROXY = (process.env.MEDIA_PROXY || '').trim();
+const MEDIA_PROXY_FOR_DOWNLOAD = process.env.MEDIA_PROXY_FOR_DOWNLOAD === 'true';
 
 function loadCookiesFile(b64Value, rawValue, filename) {
   if (!b64Value && !rawValue) return '';
@@ -39,7 +40,7 @@ export function isInstagramUrl(raw) {
   return matchesHost(raw, /(^|\.)instagram\.com$/);
 }
 
-function getYtDlpBaseArgs(url) {
+function getYtDlpBaseArgs(url, useMediaProxy = true) {
   const args = ['--no-playlist', '--no-warnings', '--socket-timeout', '15'];
   if (isYouTubeUrl(url)) {
     if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) args.push('--cookies', COOKIES_FILE);
@@ -48,9 +49,34 @@ function getYtDlpBaseArgs(url) {
     if (isInstagramUrl(url) && IG_COOKIES_FILE && fs.existsSync(IG_COOKIES_FILE)) {
       args.push('--cookies', IG_COOKIES_FILE);
     }
-    if (MEDIA_PROXY) args.push('--proxy', MEDIA_PROXY);
+    if (useMediaProxy && MEDIA_PROXY) args.push('--proxy', MEDIA_PROXY);
   }
   return args;
+}
+
+export function pickDirectMp4Formats(data) {
+  const formats = Array.isArray(data?.formats) ? data.formats : [];
+  const progressive = formats
+    .filter(
+      (f) =>
+        f &&
+        typeof f.url === 'string' &&
+        f.url.startsWith('http') &&
+        f.ext === 'mp4' &&
+        f.vcodec &&
+        f.vcodec !== 'none' &&
+        /^(avc|h264)/i.test(f.vcodec) &&
+        f.acodec &&
+        f.acodec !== 'none'
+    )
+    .map((f) => ({ height: Number(f.height) || 0, url: f.url }))
+    .sort((a, b) => b.height - a.height);
+
+  if (progressive.length > 0) return progressive;
+  if (typeof data?.url === 'string' && data.url.startsWith('http') && data.ext === 'mp4') {
+    return [{ height: Number(data.height) || 0, url: data.url }];
+  }
+  return [];
 }
 
 if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
@@ -173,7 +199,8 @@ function runYtDlpJson(url) {
           thumbnail: data.thumbnail || '',
           duration: data.duration || 0,
           uploader: data.uploader || data.channel || '',
-          extractor: data.extractor_key || ''
+          extractor: data.extractor_key || '',
+          directFormats: pickDirectMp4Formats(data)
         });
       } catch {
         reject(new Error('Failed to parse media metadata'));
@@ -251,7 +278,7 @@ function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCUR
 
   const args = isMp3
     ? [
-        ...getYtDlpBaseArgs(url),
+        ...getYtDlpBaseArgs(url, MEDIA_PROXY_FOR_DOWNLOAD),
         '--max-filesize', MAX_FILESIZE,
         '-x',
         '--audio-format', 'mp3',
@@ -260,7 +287,7 @@ function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCUR
         url
       ]
     : [
-        ...getYtDlpBaseArgs(url),
+        ...getYtDlpBaseArgs(url, MEDIA_PROXY_FOR_DOWNLOAD),
         '--max-filesize', MAX_FILESIZE,
         '-f', `bv*[height<=${safeQuality}][vcodec^=avc]+ba[acodec^=mp4a]/b[height<=${safeQuality}][vcodec^=avc][ext=mp4]/bv*[height<=${safeQuality}][ext=mp4]+ba[ext=m4a]/bv*[height<=${safeQuality}]+ba/b`,
         '--merge-output-format', 'mp4',

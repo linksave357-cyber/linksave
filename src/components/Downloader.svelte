@@ -26,7 +26,7 @@
   let isLoading = false;
   let isDownloading = false;
   let errorMessage = "";
-  /** @type {{ title: string; thumbnail: string; duration: number; uploader: string; extractor: string; downloadToken?: string } | null} */
+  /** @type {{ title: string; thumbnail: string; duration: number; uploader: string; extractor: string; downloadToken?: string; directFormats?: { height: number; url: string }[] } | null} */
   let mediaInfo = null;
   let cfToken = "";
   let downloadToken = "";
@@ -143,11 +143,48 @@
     ? `${apiBase}/api/download?url=${encodeURIComponent(videoUrl.trim())}&type=${format}&quality=${quality}${downloadToken ? `&downloadToken=${encodeURIComponent(downloadToken)}` : ""}`
     : "";
 
+  function triggerBlobDownload(blob, filename) {
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+
+  function buildFallbackName() {
+    const cleanTitle = (mediaInfo?.title || "media").replace(/[^\w\s.-]/g, "").replace(/\s+/g, "_").slice(0, 30).replace(/[._-]+$/, "");
+    return `linksaves_${cleanTitle || "media"}.${format}`;
+  }
+
+  async function tryDirectCdnDownload() {
+    if (format !== "mp4" || !Array.isArray(mediaInfo?.directFormats) || mediaInfo.directFormats.length === 0) {
+      return false;
+    }
+    const maxHeight = Number(quality) || 1080;
+    const match = mediaInfo.directFormats.find((f) => f.height <= maxHeight) || mediaInfo.directFormats[0];
+    if (!match?.url) return false;
+    try {
+      const res = await fetch(match.url);
+      if (!res.ok) return false;
+      const blob = await res.blob();
+      if (!blob || blob.size === 0) return false;
+      triggerBlobDownload(blob, buildFallbackName());
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function handleDownload() {
     if (!downloadHref || isDownloading) return;
     isDownloading = true;
     errorMessage = "";
     try {
+      if (await tryDirectCdnDownload()) return;
+
       const res = await fetch(downloadHref);
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -156,18 +193,8 @@
       const blob = await res.blob();
       const cd = res.headers.get("content-disposition") || "";
       const match = cd.match(/filename="([^"]+)"/i);
-      const cleanTitle = (mediaInfo?.title || "media").replace(/[^\w\s.-]/g, "").replace(/\s+/g, "_").slice(0, 30).replace(/[._-]+$/, "");
-      const fallbackName = `linksaves_${cleanTitle || "media"}.${format}`;
-      const filename = match ? match[1] : fallbackName;
-
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      const filename = match ? match[1] : buildFallbackName();
+      triggerBlobDownload(blob, filename);
     } catch (err) {
       errorMessage = err?.message || "Failed to download file. Please try again.";
     } finally {
