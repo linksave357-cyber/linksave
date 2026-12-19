@@ -155,12 +155,6 @@
         LinkedIn Video Downloader
       </a>
       <a
-        href="{baseUrl}how-to-download-youtube-videos/"
-        class="block px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-900 hover:text-white"
-      >
-        Download Guide
-      </a>
-      <a
         href="https://microsoftedge.microsoft.com/addons/detail/linksave-video-audio-/ipneiigdjchdffpkailbdajdihcpgigd"
         target="_blank"
         rel="noopener noreferrer"

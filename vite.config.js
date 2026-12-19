@@ -4,7 +4,6 @@ import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'path'
 
 const subpages = [
-  'how-to-download-youtube-videos',
   'about',
   'contact',
   'privacy-policy',
@@ -44,7 +43,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        howToDownloadYoutubeVideos: resolve(__dirname, 'how-to-download-youtube-videos/index.html'),
         about: resolve(__dirname, 'about/index.html'),
         contact: resolve(__dirname, 'contact/index.html'),
         privacyPolicy: resolve(__dirname, 'privacy-policy/index.html'),
