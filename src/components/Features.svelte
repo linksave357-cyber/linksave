@@ -50,7 +50,7 @@
 <section id="features" class="py-16 md:py-24 bg-slate-950/70 border-t border-slate-900">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center max-w-3xl mx-auto mb-16">
-      <span class="text-xs font-extrabold uppercase tracking-widest text-blue-400">Why Choose LinkSave</span>
+      <span class="text-xs font-extrabold uppercase tracking-widest text-blue-400">Why Choose LinkSaves</span>
       <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
         Designed for Speed & Simplicity
       </h2>

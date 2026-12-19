@@ -377,6 +377,6 @@ export function createServer() {
 
 if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}` || process.argv[1]?.endsWith('index.js')) {
   createServer().listen(PORT, () => {
-    console.log(`LinkSave API listening on port ${PORT}`);
+    console.log(`LinkSaves API listening on port ${PORT}`);
   });
 }

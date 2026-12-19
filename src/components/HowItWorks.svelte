@@ -6,7 +6,7 @@
       number: '01',
       title: '1. Paste Public Link',
       subtitle: 'Copy Reel, Pin, or Post URL',
-      description: 'Copy the URL of your public Instagram Reel, TikTok clip, Facebook, Pinterest, or LinkedIn video and paste it into LinkSave.',
+      description: 'Copy the URL of your public Instagram Reel, TikTok clip, Facebook, Pinterest, or LinkedIn video and paste it into LinkSaves.',
       icon: Clipboard,
       gradient: 'from-blue-500 to-indigo-500'
     },
@@ -34,7 +34,7 @@
     <div class="text-center max-w-3xl mx-auto mb-16">
       <span class="text-xs font-extrabold uppercase tracking-widest text-blue-400">Simple Process</span>
       <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
-        How LinkSave Works
+        How LinkSaves Works
       </h2>
       <p class="mt-3 text-base text-slate-400">
         Downloading your favorite media takes only a few seconds with 3 simple steps.

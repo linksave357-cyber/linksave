@@ -1,4 +1,4 @@
-# LinkSave Media API (Lightweight `yt-dlp` + `ffmpeg` Server)
+# LinkSaves Media API (Lightweight `yt-dlp` + `ffmpeg` Server)
 
 Zero-dependency Node.js server with 2 endpoints:
 - `GET /api/info?url=...` — fetches title, thumbnail, duration

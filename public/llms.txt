@@ -1,6 +1,6 @@
-# LinkSave (https://linksaves.com/)
+# LinkSaves (https://linksaves.com/)
 
-> LinkSave is a fast, free, and privacy-friendly online social media video saver and creator media utility. It helps creators and users archive public clips in universal H.264 MP4 or MP3 audio from Instagram Reels, TikTok, Facebook, Pinterest, and LinkedIn with no account or software installation required.
+> LinkSaves is a fast, free, and privacy-friendly online social media video saver and creator media utility. It helps creators and users archive public clips in universal H.264 MP4 or MP3 audio from Instagram Reels, TikTok, Facebook, Pinterest, and LinkedIn with no account or software installation required.
 
 ## Key Features
 - **Universal H.264 MP4 Output**: Automatically standardizes clips to H.264 + AAC MP4 so videos play natively on Windows, macOS, iOS, and Android.
@@ -18,7 +18,7 @@
 - LinkedIn Video Downloader: https://linksaves.com/linkedin-video-downloader/
 
 ## Trust & Legal
-- About LinkSave: https://linksaves.com/about/
+- About LinkSaves: https://linksaves.com/about/
 - Contact & Support: https://linksaves.com/contact/
 - Privacy Policy: https://linksaves.com/privacy-policy/
 - Terms of Service: https://linksaves.com/terms/

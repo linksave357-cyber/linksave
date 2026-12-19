@@ -19,7 +19,7 @@
         </div>
 
         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
-          LinkSave for <span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-300 bg-clip-text text-transparent">Microsoft Edge</span>
+          LinkSaves for <span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-300 bg-clip-text text-transparent">Microsoft Edge</span>
         </h2>
 
         <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
@@ -76,14 +76,14 @@
           target="_blank"
           rel="noopener noreferrer"
           class="block group relative rounded-2xl p-2 bg-gradient-to-b from-slate-800 to-slate-900 border border-slate-700/80 shadow-2xl hover:border-blue-500/50 transition-all duration-300 overflow-hidden"
-          title="Open LinkSave on Microsoft Edge Add-ons"
+          title="Open LinkSaves on Microsoft Edge Add-ons"
         >
           <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-300 pointer-events-none"></div>
           
           <div class="relative rounded-xl overflow-hidden bg-slate-950">
             <img
               src="/edge-addon-store.png"
-              alt="LinkSave - Video & Audio Downloader on Microsoft Edge Add-ons Store"
+              alt="LinkSaves - Video & Audio Downloader on Microsoft Edge Add-ons Store"
               class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300"
               loading="lazy"
             />

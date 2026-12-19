@@ -33,7 +33,7 @@
         </div>
         <div>
           <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-blue-400 bg-clip-text text-transparent">
-            LinkSave
+            LinkSaves
           </span>
           <span class="block text-[10px] font-semibold text-blue-400/90 tracking-wider uppercase -mt-1">
             Video Converter

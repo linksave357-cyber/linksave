@@ -244,7 +244,7 @@
           <h2
             class="text-sm sm:text-lg font-extrabold text-white leading-tight flex flex-wrap items-center gap-2"
           >
-            <span>LinkSave Converter</span>
+            <span>LinkSaves Converter</span>
             <span
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold"
             >
@@ -401,14 +401,14 @@
         </div>
       {/if}
 
-      <!-- Install LinkSave as App Banner (<1mb size only) -->
+      <!-- Install LinkSaves as App Banner (<1mb size only) -->
       {#if !isInstalled}
         <div
           class="mt-3 p-4 sm:p-5 rounded-2xl bg-black/70 border border-slate-800 shadow-xl text-left transition-all"
         >
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h3 class="text-white font-bold text-sm sm:text-base tracking-tight">
-              Install LinkSave as App (<span class="text-emerald-400">&lt;1mb</span> size only)
+              Install LinkSaves as App (<span class="text-emerald-400">&lt;1mb</span> size only)
             </h3>
             <button
               type="button"
@@ -422,7 +422,7 @@
           <div class="border-t border-slate-800/80 my-3"></div>
 
           <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
-            Install LinkSave on your device for instant access, a full-screen experience, and faster loading times without opening your browser.
+            Install LinkSaves on your device for instant access, a full-screen experience, and faster loading times without opening your browser.
           </p>
 
           {#if showIosInstructions}
@@ -458,7 +458,7 @@
                   Detected Microsoft Edge
                 </span>
                 <h3 class="text-white font-bold text-sm sm:text-base tracking-tight">
-                  Download Videos with 1-Click using LinkSave Extension
+                  Download Videos with 1-Click using LinkSaves Extension
                 </h3>
               </div>
             </div>

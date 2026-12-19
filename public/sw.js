@@ -1,4 +1,4 @@
-// LinkSave Service Worker - Enables PWA installation & Android Web Share Target
+// LinkSaves Service Worker - Enables PWA installation & Android Web Share Target
 self.addEventListener('install', () => {
   self.skipWaiting();
 });

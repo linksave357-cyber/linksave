@@ -1,4 +1,4 @@
-// LinkSave Browser Extension - Content Script
+// LinkSaves Browser Extension - Content Script
 // Injects 'Download' button on YouTube & Instagram, downloads directly from the browser when possible,
 // and falls back to linksaves.com for ciphered or muxed (1080p/MP3) streams.
 
@@ -135,7 +135,7 @@
       btn.id = 'linksave-yt-download-btn';
       btn.className = 'linksave-yt-btn';
       btn.innerHTML = `${SVG_ICON}<span>Download</span>`;
-      btn.title = 'Download HD Video or MP3 with LinkSave';
+      btn.title = 'Download HD Video or MP3 with LinkSaves';
 
       btn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -157,7 +157,7 @@
       const btn = document.createElement('button');
       btn.className = 'linksave-shorts-btn';
       btn.innerHTML = SVG_ICON;
-      btn.title = 'Download Short with LinkSave';
+      btn.title = 'Download Short with LinkSaves';
 
       btn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -192,7 +192,7 @@
     btn.id = 'linksave-ig-download-btn';
     btn.className = 'linksave-ig-btn';
     btn.innerHTML = `${SVG_ICON}<span>Save Reel</span>`;
-    btn.title = 'Download Instagram Reel with LinkSave';
+    btn.title = 'Download Instagram Reel with LinkSaves';
 
     btn.addEventListener('click', (e) => {
       e.preventDefault();

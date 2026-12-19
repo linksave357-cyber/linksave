@@ -21,7 +21,7 @@
             <Download class="w-5 h-5" />
           </div>
           <span class="text-xl font-extrabold text-white tracking-tight">
-            LinkSave
+            LinkSaves
           </span>
         </div>
         <p class="text-xs text-slate-400 leading-relaxed">
@@ -63,19 +63,19 @@
       <div>
         <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Company &amp; Legal</h4>
         <ul class="space-y-2 text-xs">
-          <li><a href="/about/" class="hover:text-white hover:underline transition block">About LinkSave</a></li>
+          <li><a href="/about/" class="hover:text-white hover:underline transition block">About LinkSaves</a></li>
           <li><a href="/contact/" class="hover:text-white hover:underline transition block">Contact &amp; DMCA Inquiries</a></li>
           <li><a href="/privacy-policy/" class="hover:text-white hover:underline transition block">Privacy Policy</a></li>
           <li><a href="/terms/" class="hover:text-white hover:underline transition block">Terms of Service</a></li>
         </ul>
         <p class="text-[11px] text-slate-500 leading-relaxed mt-4">
-          Notice: LinkSave is an independent web utility. Downloads are intended strictly for content you legally own, fair-use education, and public domain media.
+          Notice: LinkSaves is an independent web utility. Downloads are intended strictly for content you legally own, fair-use education, and public domain media.
         </p>
       </div>
     </div>
 
     <div class="pt-8 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <p>© 2026 LinkSave. All rights reserved.</p>
+      <p>© 2026 LinkSaves. All rights reserved.</p>
       <div class="flex items-center gap-4">
         <a href="/privacy-policy/" class="hover:text-slate-300 transition">Privacy</a>
         <span>•</span>

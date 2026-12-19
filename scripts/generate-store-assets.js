@@ -110,7 +110,7 @@ savePNG(1280, 800, (x, y, w, h) => {
         }
       }
 
-      // Action Bar: "Download with LinkSave" prominent button (x: 580 to 800, y: 550 to 590)
+      // Action Bar: "Download with LinkSaves" prominent button (x: 580 to 800, y: 550 to 590)
       if (x >= 580 && x <= 800 && y >= 550 && y <= 590) {
         // Gradient button: #2563eb to #4f46e5
         const bt = (x - 580) / 220;
@@ -119,7 +119,7 @@ savePNG(1280, 800, (x, y, w, h) => {
         b = Math.round(235 - bt * 6);
       }
 
-      // LinkSave Extension Popup Card Mockup on top right (x: 850 to 1140, y: 160 to 600)
+      // LinkSaves Extension Popup Card Mockup on top right (x: 850 to 1140, y: 160 to 600)
       if (x >= 850 && x <= 1140 && y >= 160 && y <= 600) {
         r = 15; g = 23; b = 42;
         // Border of popup

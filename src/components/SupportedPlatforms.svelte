@@ -7,7 +7,7 @@
     { name: 'Facebook', tag: 'Public Videos', bgColor: 'bg-blue-600/10 border-blue-600/20 text-blue-400', icon: '📘', formats: 'HD & SD MP4', url: '/facebook-video-downloader/' },
     { name: 'Pinterest', tag: 'Idea Pins', bgColor: 'bg-rose-600/10 border-rose-600/20 text-rose-400', icon: '📌', formats: 'Pin Clips & GIF', url: '/pinterest-video-downloader/' },
     { name: 'LinkedIn', tag: 'Feed Videos', bgColor: 'bg-sky-600/10 border-sky-600/20 text-sky-400', icon: '💼', formats: 'HD MP4 Posts', url: '/linkedin-video-downloader/' },
-    { name: 'About LinkSave', tag: 'Mission & Trust', bgColor: 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400', icon: '📖', formats: 'Creator Utility', url: '/about/' }
+    { name: 'About LinkSaves', tag: 'Mission & Trust', bgColor: 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400', icon: '📖', formats: 'Creator Utility', url: '/about/' }
   ];
 </script>
 

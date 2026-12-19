@@ -21,7 +21,7 @@
             <h3 class="text-lg font-bold text-white">Terms of Service</h3>
           {:else if activeModal === 'about'}
             <Info class="w-5 h-5 text-purple-400" />
-            <h3 class="text-lg font-bold text-white">About LinkSave</h3>
+            <h3 class="text-lg font-bold text-white">About LinkSaves</h3>
           {:else if activeModal === 'contact'}
             <Mail class="w-5 h-5 text-amber-400" />
             <h3 class="text-lg font-bold text-white">Contact & Support</h3>
@@ -42,7 +42,7 @@
         {#if activeModal === 'privacy'}
           <p class="font-semibold text-white">Effective Date: September 2026</p>
           <p>
-            At <strong>LinkSave</strong>, accessible from <code>https://linksaves.com/</code>, the privacy of our visitors is one of our main priorities. This Privacy Policy document outlines the types of information collected and how it is used.
+            At <strong>LinkSaves</strong>, accessible from <code>https://linksaves.com/</code>, the privacy of our visitors is one of our main priorities. This Privacy Policy document outlines the types of information collected and how it is used.
           </p>
           
           <h4 class="font-bold text-white text-base pt-2">1. Google AdSense & Third-Party Cookies</h4>
@@ -52,7 +52,7 @@
 
           <h4 class="font-bold text-white text-base pt-2">2. Log Files</h4>
           <p>
-            LinkSave follows a standard procedure of using log files. These files log visitors when they visit websites. The information collected includes IP addresses, browser type, ISP, date and time stamp, referring/exit pages, and number of clicks.
+            LinkSaves follows a standard procedure of using log files. These files log visitors when they visit websites. The information collected includes IP addresses, browser type, ISP, date and time stamp, referring/exit pages, and number of clicks.
           </p>
 
           <h4 class="font-bold text-white text-base pt-2">3. CCPA & GDPR Privacy Rights</h4>
@@ -63,27 +63,27 @@
         {:else if activeModal === 'terms'}
           <p class="font-semibold text-white">Last Updated: September 2026</p>
           <p>
-            By accessing or using <strong>LinkSave</strong>, you agree to be bound by these Terms of Service. If you disagree with any part of the terms, you may not access the service.
+            By accessing or using <strong>LinkSaves</strong>, you agree to be bound by these Terms of Service. If you disagree with any part of the terms, you may not access the service.
           </p>
 
           <h4 class="font-bold text-white text-base pt-2">1. Acceptable Use & Fair Usage</h4>
           <p>
-            LinkSave is provided solely for personal, non-commercial, and fair-use educational purposes. Users must respect copyright laws and only download content they own, have explicit authorization to download, or content under creative commons and public domain licenses.
+            LinkSaves is provided solely for personal, non-commercial, and fair-use educational purposes. Users must respect copyright laws and only download content they own, have explicit authorization to download, or content under creative commons and public domain licenses.
           </p>
 
           <h4 class="font-bold text-white text-base pt-2">2. Intellectual Property Rights & DMCA</h4>
           <p>
-            LinkSave does not host, store, or re-transmit copyrighted video or audio files on its servers. All media content remains the exclusive property of their respective creators and copyright holders.
+            LinkSaves does not host, store, or re-transmit copyrighted video or audio files on its servers. All media content remains the exclusive property of their respective creators and copyright holders.
           </p>
 
           <h4 class="font-bold text-white text-base pt-2">3. Limitation of Liability</h4>
           <p>
-            In no event shall LinkSave be liable for any indirect, incidental, or consequential damages arising out of the use or inability to use the service.
+            In no event shall LinkSaves be liable for any indirect, incidental, or consequential damages arising out of the use or inability to use the service.
           </p>
 
         {:else if activeModal === 'about'}
           <p>
-            <strong>LinkSave</strong> is a free, high-performance online media converter utility designed to help users extract video streams and high-quality MP3 audio files seamlessly for offline educational and fair-use playback.
+            <strong>LinkSaves</strong> is a free, high-performance online media converter utility designed to help users extract video streams and high-quality MP3 audio files seamlessly for offline educational and fair-use playback.
           </p>
           <p class="pt-2">
             Our mission is to provide a clean, fast, and secure user experience across all web browsers and devices without forcing registration or software downloads.

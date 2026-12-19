@@ -1,4 +1,4 @@
-// LinkSave Extension - Popup Logic
+// LinkSaves Extension - Popup Logic
 
 document.addEventListener('DOMContentLoaded', async () => {
   const urlInput = document.getElementById('video-url');

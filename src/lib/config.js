@@ -1,4 +1,4 @@
-// Configuration settings for LinkSave & ReClip Backend Integration
+// Configuration settings for LinkSaves & ReClip Backend Integration
 
 export const CONFIG = {
   // Native Media Converter API (set VITE_API_URL for production, e.g. https://api.linksaves.com)
@@ -66,7 +66,7 @@ export const CONFIG = {
     }
   },
 
-  appName: 'LinkSave',
+  appName: 'LinkSaves',
   version: '1.0.0-MVP'
 };
 

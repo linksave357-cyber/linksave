@@ -6,28 +6,28 @@
 
   const faqs = [
     {
-      q: 'Which social platforms does LinkSave support?',
-      a: 'LinkSave supports public video and audio archiving for Instagram Reels & Posts, TikTok (without watermark), Facebook public videos, Pinterest video pins, and LinkedIn feed videos.'
+      q: 'Which social platforms does LinkSaves support?',
+      a: 'LinkSaves supports public video and audio archiving for Instagram Reels & Posts, TikTok (without watermark), Facebook public videos, Pinterest video pins, and LinkedIn feed videos.'
     },
     {
-      q: 'Why does LinkSave convert videos to H.264 MP4?',
-      a: 'Some social platforms encode clips in AV1 or VP9, which can show "Missing codec" on Windows Media Player or older iPhones. LinkSave automatically standardizes output to universal H.264 + AAC MP4 so files play everywhere.'
+      q: 'Why does LinkSaves convert videos to H.264 MP4?',
+      a: 'Some social platforms encode clips in AV1 or VP9, which can show "Missing codec" on Windows Media Player or older iPhones. LinkSaves automatically standardizes output to universal H.264 + AAC MP4 so files play everywhere.'
     },
     {
       q: 'Can I extract MP3 audio from my own social clips?',
       a: 'Yes! Select MP3 Audio and choose your preferred bitrate (up to 320kbps) to archive the audio track for personal listening, podcasts, or creator backups.'
     },
     {
-      q: 'Does LinkSave work on iPhone and Android browsers?',
-      a: 'Yes. LinkSave runs in Safari on iOS and Chrome on Android with no software or app installation required.'
+      q: 'Does LinkSaves work on iPhone and Android browsers?',
+      a: 'Yes. LinkSaves runs in Safari on iOS and Chrome on Android with no software or app installation required.'
     },
     {
-      q: 'Do I need an account or login to use LinkSave?',
-      a: 'No registration or social media login is required. LinkSave only processes public URLs and does not store your conversion history.'
+      q: 'Do I need an account or login to use LinkSaves?',
+      a: 'No registration or social media login is required. LinkSaves only processes public URLs and does not store your conversion history.'
     },
     {
-      q: 'What content is permitted under LinkSave Terms of Service?',
-      a: 'LinkSave is intended strictly for backing up your own content, public domain clips, Creative Commons media, and content you have explicit permission to archive.'
+      q: 'What content is permitted under LinkSaves Terms of Service?',
+      a: 'LinkSaves is intended strictly for backing up your own content, public domain clips, Creative Commons media, and content you have explicit permission to archive.'
     }
   ];
 
@@ -50,7 +50,7 @@
         Frequently Asked Questions
       </h2>
       <p class="mt-2 text-sm text-slate-400">
-        Everything you need to know about using LinkSave online video downloader.
+        Everything you need to know about using LinkSaves online video downloader.
       </p>
     </div>
 

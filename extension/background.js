@@ -1,4 +1,4 @@
-// LinkSave Extension - Background Service Worker
+// LinkSaves Extension - Background Service Worker
 // Downloads direct media URLs from the user's own browser session
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {

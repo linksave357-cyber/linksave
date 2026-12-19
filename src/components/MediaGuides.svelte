@@ -17,7 +17,7 @@
     {
       tag: 'Compliance',
       title: 'Responsible Archiving & Fair-Use Guidelines',
-      body: 'LinkSave is built for creators backing up their own published social media, educators saving public-domain or Creative Commons clips for classroom reference, and teams archiving authorized brand assets. Always respect creator rights and platform terms.',
+      body: 'LinkSaves is built for creators backing up their own published social media, educators saving public-domain or Creative Commons clips for classroom reference, and teams archiving authorized brand assets. Always respect creator rights and platform terms.',
       icon: ShieldCheck
     }
   ];

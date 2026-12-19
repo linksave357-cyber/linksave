@@ -1,4 +1,4 @@
-# Monetag (PropellerAds) Integration Guide for LinkSave
+# Monetag (PropellerAds) Integration Guide for LinkSaves
 
 Integrating **Monetag** (the publisher brand of PropellerAds) alongside **Adsterra** enables dual monetization: impressions and geographical traffic that Adsterra doesn't monetize will be captured by Monetag, significantly increasing your overall revenue per visitor.
 
