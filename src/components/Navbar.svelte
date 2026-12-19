@@ -155,6 +155,18 @@
         LinkedIn Video Downloader
       </a>
       <a
+        href="{baseUrl}x-video-downloader/"
+        class="block px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-900 hover:text-white"
+      >
+        X (Twitter) Video Downloader
+      </a>
+      <a
+        href="{baseUrl}snapchat-video-downloader/"
+        class="block px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-900 hover:text-white"
+      >
+        Snapchat Video Downloader
+      </a>
+      <a
         href="https://microsoftedge.microsoft.com/addons/detail/linksave-video-audio-/ipneiigdjchdffpkailbdajdihcpgigd"
         target="_blank"
         rel="noopener noreferrer"

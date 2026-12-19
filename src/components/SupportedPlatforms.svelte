@@ -8,8 +8,8 @@
     { id: 'facebook', name: 'Facebook', tag: 'Public Videos', bgColor: 'bg-blue-600/10 border-blue-600/20 text-blue-400', formats: 'HD & SD MP4', url: '/facebook-video-downloader/' },
     { id: 'pinterest', name: 'Pinterest', tag: 'Idea Pins', bgColor: 'bg-rose-600/10 border-rose-600/20 text-rose-400', formats: 'Pin Clips & GIF', url: '/pinterest-video-downloader/' },
     { id: 'linkedin', name: 'LinkedIn', tag: 'Feed Videos', bgColor: 'bg-sky-600/10 border-sky-600/20 text-sky-400', formats: 'HD MP4 Posts', url: '/linkedin-video-downloader/' },
-    { id: 'x', name: 'X (Twitter)', tag: 'Public Posts', bgColor: 'bg-slate-700/30 border-slate-500/30 text-slate-200', formats: 'HD MP4 & MP3', url: '#downloader' },
-    { id: 'snapchat', name: 'Snapchat', tag: 'Spotlight', bgColor: 'bg-yellow-400/10 border-yellow-400/20 text-yellow-300', formats: 'HD MP4 & MP3', url: '#downloader' },
+    { id: 'x', name: 'X (Twitter)', tag: 'Public Posts', bgColor: 'bg-slate-700/30 border-slate-500/30 text-slate-200', formats: 'HD MP4 & MP3', url: '/x-video-downloader/' },
+    { id: 'snapchat', name: 'Snapchat', tag: 'Spotlight', bgColor: 'bg-yellow-400/10 border-yellow-400/20 text-yellow-300', formats: 'HD MP4 & MP3', url: '/snapchat-video-downloader/' },
     { id: 'about', name: 'About LinkSaves', tag: 'Mission & Trust', bgColor: 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400', formats: 'Creator Utility', url: '/about/' }
   ];
 </script>

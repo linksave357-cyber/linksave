@@ -47,6 +47,8 @@
           <li><a href="/facebook-video-downloader/" class="hover:text-white hover:underline transition">Facebook Video Saver</a></li>
           <li><a href="/pinterest-video-downloader/" class="hover:text-white hover:underline transition">Pinterest Pin Saver</a></li>
           <li><a href="/linkedin-video-downloader/" class="hover:text-white hover:underline transition">LinkedIn Video Saver</a></li>
+          <li><a href="/x-video-downloader/" class="hover:text-white hover:underline transition">X (Twitter) Video Saver</a></li>
+          <li><a href="/snapchat-video-downloader/" class="hover:text-white hover:underline transition">Snapchat Spotlight Saver</a></li>
         </ul>
       </div>
 

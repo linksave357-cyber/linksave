@@ -9,8 +9,8 @@
     { id: 'linkedin', label: 'LinkedIn', url: '/linkedin-video-downloader/', hover: 'hover:border-sky-500/50' },
     { id: 'tiktok', label: 'TikTok', url: '/tiktok-video-downloader-no-watermark/', hover: 'hover:border-cyan-400/50' },
     { id: 'pinterest', label: 'Pinterest', url: '/pinterest-video-downloader/', hover: 'hover:border-rose-500/50' },
-    { id: 'x', label: 'X (Twitter)', url: '#downloader', hover: 'hover:border-slate-400/60' },
-    { id: 'snapchat', label: 'Snapchat', url: '#downloader', hover: 'hover:border-yellow-400/60' }
+    { id: 'x', label: 'X (Twitter)', url: '/x-video-downloader/', hover: 'hover:border-slate-400/60' },
+    { id: 'snapchat', label: 'Snapchat', url: '/snapchat-video-downloader/', hover: 'hover:border-yellow-400/60' }
   ];
 </script>
 

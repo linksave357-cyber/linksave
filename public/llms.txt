@@ -16,6 +16,8 @@
 - Facebook Video Downloader: https://linksaves.com/facebook-video-downloader/
 - Pinterest Video Downloader: https://linksaves.com/pinterest-video-downloader/
 - LinkedIn Video Downloader: https://linksaves.com/linkedin-video-downloader/
+- X (Twitter) Video Downloader: https://linksaves.com/x-video-downloader/
+- Snapchat Video Downloader: https://linksaves.com/snapchat-video-downloader/
 
 ## Trust & Legal
 - About LinkSaves: https://linksaves.com/about/

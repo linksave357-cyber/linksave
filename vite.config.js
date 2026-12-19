@@ -12,7 +12,9 @@ const subpages = [
   'tiktok-video-downloader-no-watermark',
   'pinterest-video-downloader',
   'facebook-video-downloader',
-  'linkedin-video-downloader'
+  'linkedin-video-downloader',
+  'x-video-downloader',
+  'snapchat-video-downloader'
 ]
 
 function devTrailingSlashPlugin() {
@@ -51,7 +53,9 @@ export default defineConfig({
         tiktokVideoDownloader: resolve(__dirname, 'tiktok-video-downloader-no-watermark/index.html'),
         pinterestVideoDownloader: resolve(__dirname, 'pinterest-video-downloader/index.html'),
         facebookVideoDownloader: resolve(__dirname, 'facebook-video-downloader/index.html'),
-        linkedinVideoDownloader: resolve(__dirname, 'linkedin-video-downloader/index.html')
+        linkedinVideoDownloader: resolve(__dirname, 'linkedin-video-downloader/index.html'),
+        xVideoDownloader: resolve(__dirname, 'x-video-downloader/index.html'),
+        snapchatVideoDownloader: resolve(__dirname, 'snapchat-video-downloader/index.html')
       }
     }
   }
