@@ -44,8 +44,10 @@ function getYtDlpBaseArgs(url) {
   if (isYouTubeUrl(url)) {
     if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) args.push('--cookies', COOKIES_FILE);
     if (YT_PROXY) args.push('--proxy', YT_PROXY);
-  } else if (isInstagramUrl(url)) {
-    if (IG_COOKIES_FILE && fs.existsSync(IG_COOKIES_FILE)) args.push('--cookies', IG_COOKIES_FILE);
+  } else {
+    if (isInstagramUrl(url) && IG_COOKIES_FILE && fs.existsSync(IG_COOKIES_FILE)) {
+      args.push('--cookies', IG_COOKIES_FILE);
+    }
     if (MEDIA_PROXY) args.push('--proxy', MEDIA_PROXY);
   }
   return args;
