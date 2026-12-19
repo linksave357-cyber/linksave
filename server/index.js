@@ -70,8 +70,7 @@ const MAX_CONCURRENT_DOWNLOADS = Number(process.env.MAX_CONCURRENT_DOWNLOADS || 
 const MAX_FILESIZE = process.env.MAX_FILESIZE || '250M';
 const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '').trim();
 
-// ponytail: in-memory rate limit, active download counter & info cache; single-process ceiling.
-const rateMap = new Map();
+// ponytail: in-memory active download counter & info cache; single-process ceiling.
 const infoCache = new Map();
 let activeDownloads = 0;
 
@@ -82,23 +81,6 @@ export function getClientIp(req) {
     if (parts.length > 0) return parts[parts.length - 1];
   }
   return req.socket?.remoteAddress || 'unknown';
-}
-
-function isRateLimited(ip) {
-  const now = Date.now();
-  if (rateMap.size > 1000) {
-    for (const [k, v] of rateMap) {
-      if (now > v.resetAt) rateMap.delete(k);
-    }
-    if (rateMap.size > 10_000) rateMap.clear();
-  }
-  const entry = rateMap.get(ip);
-  if (!entry || now > entry.resetAt) {
-    rateMap.set(ip, { count: 1, resetAt: now + 60_000 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > 25;
 }
 
 const ALLOWED_MEDIA_DOMAINS = /(^|\.)(instagram\.com|tiktok\.com|facebook\.com|fb\.watch|pinterest\.com|pin\.it|linkedin\.com)$/;
@@ -409,10 +391,6 @@ export function createServer({
     }
 
     const ip = getClientIp(req);
-    if (isRateLimited(ip)) {
-      json(res, 429, { error: 'Too many requests. Please wait a minute and try again.' });
-      return;
-    }
 
     if (reqUrl.pathname === '/api/info' && req.method === 'GET') {
       const url = validatePublicUrl(reqUrl.searchParams.get('url'));
