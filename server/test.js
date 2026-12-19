@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createServer, validatePublicUrl, isYouTubeUrl, sanitizeFilename, getClientIp } from './index.js';
+import { createServer, validatePublicUrl, isYouTubeUrl, isInstagramUrl, sanitizeFilename, getClientIp } from './index.js';
 
 // 1. Unit checks for URL / SSRF validation
 assert.equal(validatePublicUrl('https://www.instagram.com/reel/abc123/'), 'https://www.instagram.com/reel/abc123/');
@@ -22,6 +22,8 @@ assert.equal(isYouTubeUrl('https://youtu.be/xJpYNmc-lko'), true);
 assert.equal(isYouTubeUrl('https://www.youtube.com/watch?v=xJpYNmc-lko'), true);
 assert.equal(isYouTubeUrl('https://www.instagram.com/reel/abc/'), false);
 assert.equal(isYouTubeUrl('https://www.tiktok.com/@user/video/123'), false);
+assert.equal(isInstagramUrl('https://www.instagram.com/reel/abc/'), true);
+assert.equal(isInstagramUrl('https://www.tiktok.com/@user/video/123'), false);
 assert.equal(sanitizeFilename('Aapanna Hastham!'), 'linksaves_Aapanna_Hastham');
 assert.equal(sanitizeFilename('641K views 9.1K reactions .. .. .. Aapanna Hastham'), 'linksaves_641K_views_9.1K_reactions');
 assert.equal(sanitizeFilename(''), 'linksaves_media');

@@ -8,34 +8,45 @@ import crypto from 'node:crypto';
 const PORT = Number(process.env.PORT || 7860);
 const YTDLP_BIN = process.env.YTDLP_BIN || 'yt-dlp';
 const YT_PROXY = (process.env.YT_PROXY || '').trim();
+const MEDIA_PROXY = (process.env.MEDIA_PROXY || '').trim();
 
-let COOKIES_FILE = '';
-if (process.env.YT_COOKIES_B64) {
-  COOKIES_FILE = path.join(os.tmpdir(), 'linksave-yt-cookies.txt');
-  fs.writeFileSync(COOKIES_FILE, Buffer.from(process.env.YT_COOKIES_B64.trim(), 'base64').toString('utf8'));
-} else if (process.env.YT_COOKIES) {
-  COOKIES_FILE = path.join(os.tmpdir(), 'linksave-yt-cookies.txt');
-  fs.writeFileSync(COOKIES_FILE, process.env.YT_COOKIES);
+function loadCookiesFile(b64Value, rawValue, filename) {
+  if (!b64Value && !rawValue) return '';
+  const target = path.join(os.tmpdir(), filename);
+  const content = b64Value
+    ? Buffer.from(b64Value.trim(), 'base64').toString('utf8')
+    : rawValue;
+  fs.writeFileSync(target, content);
+  return target;
 }
 
-export function isYouTubeUrl(raw) {
+const COOKIES_FILE = loadCookiesFile(process.env.YT_COOKIES_B64, process.env.YT_COOKIES, 'linksave-yt-cookies.txt');
+const IG_COOKIES_FILE = loadCookiesFile(process.env.IG_COOKIES_B64, process.env.IG_COOKIES, 'linksave-ig-cookies.txt');
+
+function matchesHost(raw, pattern) {
   try {
-    const host = new URL(raw).hostname.toLowerCase();
-    return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host);
+    return pattern.test(new URL(raw).hostname.toLowerCase());
   } catch {
     return false;
   }
 }
 
+export function isYouTubeUrl(raw) {
+  return matchesHost(raw, /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/);
+}
+
+export function isInstagramUrl(raw) {
+  return matchesHost(raw, /(^|\.)instagram\.com$/);
+}
+
 function getYtDlpBaseArgs(url) {
   const args = ['--no-playlist', '--no-warnings', '--socket-timeout', '15'];
   if (isYouTubeUrl(url)) {
-    if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) {
-      args.push('--cookies', COOKIES_FILE);
-    }
-    if (YT_PROXY) {
-      args.push('--proxy', YT_PROXY);
-    }
+    if (COOKIES_FILE && fs.existsSync(COOKIES_FILE)) args.push('--cookies', COOKIES_FILE);
+    if (YT_PROXY) args.push('--proxy', YT_PROXY);
+  } else if (isInstagramUrl(url)) {
+    if (IG_COOKIES_FILE && fs.existsSync(IG_COOKIES_FILE)) args.push('--cookies', IG_COOKIES_FILE);
+    if (MEDIA_PROXY) args.push('--proxy', MEDIA_PROXY);
   }
   return args;
 }
@@ -432,7 +443,11 @@ export function createServer({
         infoCache.set(url, { data, expiresAt: Date.now() + 300_000 });
         json(res, 200, withToken(data));
       } catch (err) {
-        json(res, 422, { error: err.message || 'Could not fetch video info.' });
+        const msg = err?.message || 'Could not fetch video info.';
+        const friendly = /redirected to the login page|rate-limit for accessing posts anonymously/i.test(msg)
+          ? 'Instagram temporarily rate-limited this server request. Please try again in a moment.'
+          : msg;
+        json(res, 422, { error: friendly });
       }
       return;
     }
