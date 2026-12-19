@@ -109,7 +109,7 @@ export function getClientIp(req) {
   return req.socket?.remoteAddress || 'unknown';
 }
 
-const ALLOWED_MEDIA_DOMAINS = /(^|\.)(instagram\.com|tiktok\.com|facebook\.com|fb\.watch|pinterest\.com|pin\.it|linkedin\.com)$/;
+const ALLOWED_MEDIA_DOMAINS = /(^|\.)(instagram\.com|tiktok\.com|facebook\.com|fb\.watch|pinterest\.com|pin\.it|linkedin\.com|x\.com|twitter\.com)$/;
 
 /** Validate public http(s) URL and restrict to supported social media domains. */
 export function validatePublicUrl(raw) {

@@ -7,6 +7,8 @@ assert.equal(validatePublicUrl('https://www.tiktok.com/@user/video/123'), 'https
 assert.equal(validatePublicUrl('https://fb.watch/abc123/'), 'https://fb.watch/abc123/');
 assert.equal(validatePublicUrl('https://pin.it/abc123'), 'https://pin.it/abc123');
 assert.equal(validatePublicUrl('https://www.linkedin.com/posts/abc'), 'https://www.linkedin.com/posts/abc');
+assert.equal(validatePublicUrl('https://x.com/user/status/123456'), 'https://x.com/user/status/123456');
+assert.equal(validatePublicUrl('https://twitter.com/user/status/123456'), 'https://twitter.com/user/status/123456');
 assert.equal(validatePublicUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), null);
 assert.equal(validatePublicUrl('https://localtest.me/test'), null);
 assert.equal(validatePublicUrl('http://2130706433/'), null);
