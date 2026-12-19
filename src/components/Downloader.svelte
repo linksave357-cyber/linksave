@@ -137,7 +137,8 @@
       const blob = await res.blob();
       const cd = res.headers.get("content-disposition") || "";
       const match = cd.match(/filename="([^"]+)"/i);
-      const fallbackName = `${(mediaInfo?.title || "linksave-media").replace(/[^\w\s.-]/g, "").slice(0, 60) || "linksave-media"}.${format}`;
+      const cleanTitle = (mediaInfo?.title || "media").replace(/[^\w\s.-]/g, "").replace(/\s+/g, "_").slice(0, 30).replace(/[._-]+$/, "");
+      const fallbackName = `linksaves_${cleanTitle || "media"}.${format}`;
       const filename = match ? match[1] : fallbackName;
 
       const objectUrl = URL.createObjectURL(blob);

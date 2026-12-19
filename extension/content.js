@@ -14,8 +14,8 @@
   `;
 
   function sanitizeName(name, ext = 'mp4') {
-    const clean = (name || 'linksave-video').replace(/[^\w\s.-]/g, '').replace(/\s+/g, '_').slice(0, 80);
-    return `${clean || 'linksave-video'}.${ext}`;
+    const clean = (name || 'video').replace(/[^\w\s.-]/g, '').replace(/\s+/g, '_').slice(0, 30).replace(/[._-]+$/, '');
+    return `linksaves_${clean || 'video'}.${ext}`;
   }
 
   /** Extract balanced JSON object starting at '{' after a marker in script text. */

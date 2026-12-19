@@ -119,11 +119,13 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-function sanitizeFilename(name) {
-  return (name || 'linksave-media')
+export function sanitizeFilename(name) {
+  const clean = (name || 'media')
     .replace(/[^\w\s.-]/g, '')
     .replace(/\s+/g, '_')
-    .slice(0, 80) || 'linksave-media';
+    .slice(0, 30)
+    .replace(/[._-]+$/, '');
+  return `linksaves_${clean || 'media'}`;
 }
 
 function runYtDlpJson(url) {
