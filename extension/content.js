@@ -140,7 +140,7 @@
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const fallback = `https://linksaves.com/youtube-video-downloader/?url=${encodeURIComponent(window.location.href)}`;
+        const fallback = `https://linksaves.com/?url=${encodeURIComponent(window.location.href)}`;
         downloadOrFallback(btn, tryYouTubeDirectMedia(), fallback, 'Download');
       });
 
@@ -162,7 +162,7 @@
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const fallback = `https://linksaves.com/youtube-shorts-downloader/?url=${encodeURIComponent(window.location.href)}`;
+        const fallback = `https://linksaves.com/?url=${encodeURIComponent(window.location.href)}`;
         downloadOrFallback(btn, tryYouTubeDirectMedia(), fallback, null);
       });
 

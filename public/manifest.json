@@ -16,7 +16,7 @@
     }
   ],
   "share_target": {
-    "action": "/youtube-video-downloader/",
+    "action": "/",
     "method": "GET",
     "enctype": "application/x-www-form-urlencoded",
     "params": {

@@ -38,10 +38,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         target = `https://linksaves.com/pinterest-video-downloader/?url=${encodeURIComponent(rawUrl)}`;
       } else if (rawUrl.includes('facebook.com')) {
         target = `https://linksaves.com/facebook-video-downloader/?url=${encodeURIComponent(rawUrl)}`;
-      } else if (rawUrl.includes('youtube.com/shorts')) {
-        target = `https://linksaves.com/youtube-shorts-downloader/?url=${encodeURIComponent(rawUrl)}`;
-      } else if (rawUrl.includes('youtube.com') || rawUrl.includes('youtu.be')) {
-        target = `https://linksaves.com/youtube-video-downloader/?url=${encodeURIComponent(rawUrl)}`;
       } else {
         target = `https://linksaves.com/?url=${encodeURIComponent(rawUrl)}`;
       }

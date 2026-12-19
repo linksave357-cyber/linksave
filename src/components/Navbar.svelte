@@ -125,30 +125,6 @@
   {#if mobileMenuOpen}
     <div class="lg:hidden px-4 pt-2 pb-6 space-y-2 bg-slate-950/95 border-b border-slate-800">
       <a
-        href="{baseUrl}youtube-to-mp3/"
-        class="block px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-900 hover:text-white"
-      >
-        YouTube to MP3 Converter
-      </a>
-      <a
-        href="{baseUrl}youtube-to-mp4/"
-        class="block px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-900 hover:text-white"
-      >
-        YouTube to MP4 Converter
-      </a>
-      <a
-        href="{baseUrl}youtube-shorts-downloader/"
-        class="block px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-900 hover:text-white"
-      >
-        YouTube Shorts Downloader
-      </a>
-      <a
-        href="{baseUrl}youtube-video-downloader/"
-        class="block px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-900 hover:text-white"
-      >
-        YouTube Video Downloader
-      </a>
-      <a
         href="{baseUrl}tiktok-video-downloader-no-watermark/"
         class="block px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-900 hover:text-white"
       >
