@@ -123,6 +123,7 @@
       }
       mediaInfo = data;
       downloadToken = data.downloadToken || "";
+      window.umami?.track("fetch_info", { platform: data.extractor || "unknown" });
     } catch (err) {
       if (err?.name === "AbortError") {
         errorMessage = "Request timed out. Please try again.";
@@ -183,7 +184,18 @@
     isDownloading = true;
     errorMessage = "";
     try {
-      if (await tryDirectCdnDownload()) return;
+      const trackDownload = () => {
+        window.umami?.track("download", {
+          type: format,
+          quality,
+          platform: mediaInfo?.extractor || "unknown"
+        });
+      };
+
+      if (await tryDirectCdnDownload()) {
+        trackDownload();
+        return;
+      }
 
       const res = await fetch(downloadHref);
       if (!res.ok) {
@@ -195,6 +207,7 @@
       const match = cd.match(/filename="([^"]+)"/i);
       const filename = match ? match[1] : buildFallbackName();
       triggerBlobDownload(blob, filename);
+      trackDownload();
     } catch (err) {
       errorMessage = err?.message || "Failed to download file. Please try again.";
     } finally {

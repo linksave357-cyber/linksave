@@ -32,10 +32,6 @@
       </span>
     </h1>
 
-    <p class="mt-6 text-base sm:text-xl text-slate-400 max-w-2xl mx-auto font-normal leading-relaxed">
-      Archive and convert your public social clips from Instagram Reels, TikTok, Facebook, Pinterest, and LinkedIn into universal MP4 video or MP3 audio.
-    </p>
-
     <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs sm:text-sm font-semibold text-slate-200">
       {#each heroPlatforms as item}
         <a href={item.url} class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800 {item.hover} transition-colors">
