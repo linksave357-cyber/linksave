@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { createServer, validatePublicUrl, isYouTubeUrl, isInstagramUrl, sanitizeFilename, getClientIp, pickDirectMp4Formats } from './index.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createServer, validatePublicUrl, isYouTubeUrl, isInstagramUrl, sanitizeFilename, getClientIp, pickDirectMp4Formats, formatYtDlpError, decodeCookiesContent, cleanupTempFiles } from './index.js';
 
 // 1. Unit checks for URL / SSRF validation
 assert.equal(validatePublicUrl('https://www.instagram.com/reel/abc123/'), 'https://www.instagram.com/reel/abc123/');
@@ -32,6 +35,16 @@ assert.equal(sanitizeFilename('641K views 9.1K reactions .. .. .. Aapanna Hastha
 assert.equal(sanitizeFilename(''), 'linksaves_media');
 assert.equal(getClientIp({ headers: { 'x-forwarded-for': '1.2.3.4, 203.0.113.9' }, socket: { remoteAddress: '10.0.0.1' } }), '203.0.113.9');
 assert.equal(getClientIp({ headers: {}, socket: { remoteAddress: '127.0.0.1' } }), '127.0.0.1');
+assert.match(
+  formatYtDlpError('ERROR: [instagram:story] 123: You need to log in to access this content. Use --cookies-from-browser or --cookies'),
+  /requires an authenticated Instagram session/
+);
+assert.match(
+  formatYtDlpError('ERROR: Instagram sent an empty media response / redirected to the login page'),
+  /rate-limited/
+);
+assert.equal(decodeCookiesContent('b3RoZXItZ2FyYmFnZQ==', ''), '');
+assert.ok(decodeCookiesContent(Buffer.from('.instagram.com\tTRUE\t/\tTRUE\t1832221506\tdatr\tabc\n').toString('base64'), '').includes('.instagram.com'));
 assert.deepEqual(
   pickDirectMp4Formats({
     formats: [
@@ -102,6 +115,48 @@ try {
     assert.equal(allowedDl.status, 503);
   } finally {
     gatedServer.close();
+  }
+
+  // 5. Temp file prefix cleanup removes partial/fixed files without touching others
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'linksave-test-'));
+  try {
+    fs.writeFileSync(path.join(tmpDir, 'linksave-abc.mp4'), 'a');
+    fs.writeFileSync(path.join(tmpDir, 'linksave-abc.mp4.part'), 'b');
+    fs.writeFileSync(path.join(tmpDir, 'linksave-abc.mp4.fixed.mp4'), 'c');
+    fs.writeFileSync(path.join(tmpDir, 'other-file.mp4'), 'keep');
+    cleanupTempFiles('linksave-abc', tmpDir);
+    assert.deepEqual(fs.readdirSync(tmpDir), ['other-file.mp4']);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // 6. /api/info in-flight deduplication + concurrency limit
+  let infoCalls = 0;
+  let releaseInfo;
+  const infoGate = new Promise((r) => { releaseInfo = r; });
+  const infoServer = createServer({
+    maxConcurrentInfo: 1,
+    fetchInfoFn: async (url) => {
+      infoCalls += 1;
+      await infoGate;
+      return { title: `Video ${url}`, thumbnail: '', duration: 10, uploader: '', extractor: 'Test', directFormats: [] };
+    }
+  });
+  await new Promise((resolve) => infoServer.listen(0, '127.0.0.1', resolve));
+  try {
+    const infoBase = `http://127.0.0.1:${infoServer.address().port}`;
+    const p1 = fetch(`${infoBase}/api/info?url=https://www.instagram.com/reel/dedup1/`);
+    const p2 = fetch(`${infoBase}/api/info?url=https://www.instagram.com/reel/dedup1/`);
+    await new Promise((r) => setTimeout(r, 20));
+    const busyInfo = await fetch(`${infoBase}/api/info?url=https://www.instagram.com/reel/other2/`);
+    assert.equal(busyInfo.status, 503);
+    releaseInfo();
+    const [r1, r2] = await Promise.all([p1, p2]);
+    assert.equal(r1.status, 200);
+    assert.equal(r2.status, 200);
+    assert.equal(infoCalls, 1);
+  } finally {
+    infoServer.close();
   }
 
   console.log('server/test.js: all checks passed');

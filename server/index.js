@@ -11,12 +11,25 @@ const YT_PROXY = (process.env.YT_PROXY || '').trim();
 const MEDIA_PROXY = (process.env.MEDIA_PROXY || '').trim();
 const MEDIA_PROXY_FOR_DOWNLOAD = process.env.MEDIA_PROXY_FOR_DOWNLOAD === 'true';
 
-function loadCookiesFile(b64Value, rawValue, filename) {
+export function decodeCookiesContent(b64Value, rawValue) {
   if (!b64Value && !rawValue) return '';
-  const target = path.join(os.tmpdir(), filename);
   const content = b64Value
-    ? Buffer.from(b64Value.trim(), 'base64').toString('utf8')
+    ? Buffer.from(b64Value.replace(/\s+/g, ''), 'base64').toString('utf8')
     : rawValue;
+  const hasCookieRow = content.split(/\r?\n/).some((line) => line && !line.startsWith('#') && line.split('\t').length >= 7);
+  if (!hasCookieRow || content.includes('\uFFFD')) return '';
+  return content;
+}
+
+function loadCookiesFile(b64Value, rawValue, filename) {
+  const content = decodeCookiesContent(b64Value, rawValue);
+  if (!content) {
+    if (b64Value || rawValue) {
+      console.error(`Ignoring ${filename}: invalid base64 or not a Netscape format cookies file.`);
+    }
+    return '';
+  }
+  const target = path.join(os.tmpdir(), filename);
   fs.writeFileSync(target, content);
   return target;
 }
@@ -92,13 +105,17 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://linksaves.com,h
 
 const MP3_QUALITIES = new Set(['128', '192', '256', '320']);
 const MP4_QUALITIES = new Set(['360', '480', '720', '1080', '2160']);
-const MAX_CONCURRENT_DOWNLOADS = Number(process.env.MAX_CONCURRENT_DOWNLOADS || 4);
+const MAX_CONCURRENT_DOWNLOADS = Number(process.env.MAX_CONCURRENT_DOWNLOADS || 2);
+const MAX_CONCURRENT_INFO = Number(process.env.MAX_CONCURRENT_INFO || 2);
 const MAX_FILESIZE = process.env.MAX_FILESIZE || '250M';
+const ALLOW_VIDEO_TRANSCODE = process.env.ALLOW_VIDEO_TRANSCODE === 'true';
 const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '').trim();
 
 // ponytail: in-memory active download counter & info cache; single-process ceiling.
 const infoCache = new Map();
+const inFlightInfo = new Map();
 let activeDownloads = 0;
+let activeInfoLookups = 0;
 
 export function getClientIp(req) {
   const xff = req.headers['x-forwarded-for'];
@@ -209,15 +226,23 @@ function runYtDlpJson(url) {
   });
 }
 
-function runCommand(bin, args) {
+function runCommand(bin, args, timeoutMs = 120_000) {
   return new Promise((resolve, reject) => {
     const child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      reject(new Error(`${bin} timed out`));
+    }, timeoutMs);
     child.stdout.on('data', (d) => { stdout += d; });
     child.stderr.on('data', (d) => { stderr += d; });
-    child.on('error', reject);
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
     child.on('close', (code) => {
+      clearTimeout(timer);
       if (code === 0) resolve(stdout);
       else reject(new Error(stderr.trim() || `${bin} exited with code ${code}`));
     });
@@ -226,6 +251,7 @@ function runCommand(bin, args) {
 
 /** Ensure MP4 uses universal H.264 + AAC so Windows Media Player, macOS, and iOS play it natively. */
 async function ensureUniversalMp4(filePath) {
+  const fixedPath = `${filePath}.fixed.mp4`;
   try {
     const out = await runCommand('ffprobe', [
       '-v', 'error',
@@ -242,8 +268,8 @@ async function ensureUniversalMp4(filePath) {
     const videoOk = !vCodec || vCodec === 'h264';
     const audioOk = !aCodec || aCodec === 'aac';
     if (videoOk && audioOk) return;
+    if (!videoOk && !ALLOW_VIDEO_TRANSCODE) return;
 
-    const fixedPath = `${filePath}.fixed.mp4`;
     const ffArgs = ['-y', '-i', filePath];
     if (vCodec) {
       ffArgs.push(...(videoOk ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p']));
@@ -256,7 +282,32 @@ async function ensureUniversalMp4(filePath) {
     await runCommand('ffmpeg', ffArgs);
     fs.renameSync(fixedPath, filePath);
   } catch (err) {
+    fs.rmSync(fixedPath, { force: true });
     console.error('ensureUniversalMp4 skipped:', err?.message || err);
+  }
+}
+
+export function formatYtDlpError(msg, fallback = 'Could not fetch video info.') {
+  const text = (msg || '').trim();
+  if (!text) return fallback;
+  if (/redirected to the login page|rate-limit for accessing posts anonymously/i.test(text)) {
+    return 'Instagram temporarily rate-limited this server request. Please try again in a moment.';
+  }
+  if (/you need to log in to access this content|use --cookies-from-browser or --cookies/i.test(text)) {
+    return 'This Instagram content (such as Stories or private posts) requires an authenticated Instagram session on the server.';
+  }
+  return text;
+}
+
+export function cleanupTempFiles(prefix, tmpDir = os.tmpdir()) {
+  try {
+    for (const entry of fs.readdirSync(tmpDir)) {
+      if (entry.startsWith(prefix)) {
+        fs.rmSync(path.join(tmpDir, entry), { force: true });
+      }
+    }
+  } catch {
+    // best-effort temp cleanup
   }
 }
 
@@ -273,8 +324,9 @@ function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCUR
     : (MP4_QUALITIES.has(quality) ? quality : '1080');
 
   const id = crypto.randomUUID();
-  const outTemplate = path.join(os.tmpdir(), `linksave-${id}.%(ext)s`);
-  const targetFile = path.join(os.tmpdir(), `linksave-${id}.${isMp3 ? 'mp3' : 'mp4'}`);
+  const filePrefix = `linksave-${id}`;
+  const outTemplate = path.join(os.tmpdir(), `${filePrefix}.%(ext)s`);
+  const targetFile = path.join(os.tmpdir(), `${filePrefix}.${isMp3 ? 'mp3' : 'mp4'}`);
 
   const args = isMp3
     ? [
@@ -305,7 +357,7 @@ function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCUR
       released = true;
       activeDownloads = Math.max(0, activeDownloads - 1);
     }
-    fs.rmSync(targetFile, { force: true });
+    cleanupTempFiles(filePrefix);
   };
 
   req.on('close', () => {
@@ -328,7 +380,8 @@ function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCUR
     if (code !== 0 || !fs.existsSync(targetFile)) {
       cleanup();
       if (!res.headersSent) {
-        json(res, 422, { error: stderr.split('\n').pop() || 'Unable to convert this URL.' });
+        const lastLine = stderr.trim().split('\n').pop();
+        json(res, 422, { error: formatYtDlpError(lastLine, 'Unable to convert this URL.') });
       }
       return;
     }
@@ -399,6 +452,8 @@ async function verifyTurnstileToken(token, remoteip, secret) {
 
 export function createServer({
   maxConcurrentDownloads = MAX_CONCURRENT_DOWNLOADS,
+  maxConcurrentInfo = MAX_CONCURRENT_INFO,
+  fetchInfoFn = runYtDlpJson,
   turnstileSecret = TURNSTILE_SECRET_KEY,
   verifyTurnstileFn = verifyTurnstileToken
 } = {}) {
@@ -444,17 +499,32 @@ export function createServer({
         return;
       }
 
+      let pending = inFlightInfo.get(url);
+      if (!pending) {
+        if (activeInfoLookups >= maxConcurrentInfo) {
+          json(res, 503, { error: 'Server is busy fetching video info. Please try again shortly.' });
+          return;
+        }
+        activeInfoLookups += 1;
+        pending = (async () => {
+          try {
+            const data = await fetchInfoFn(url);
+            if (infoCache.size >= 200) infoCache.clear();
+            infoCache.set(url, { data, expiresAt: Date.now() + 300_000 });
+            return data;
+          } finally {
+            inFlightInfo.delete(url);
+            activeInfoLookups = Math.max(0, activeInfoLookups - 1);
+          }
+        })();
+        inFlightInfo.set(url, pending);
+      }
+
       try {
-        const data = await runYtDlpJson(url);
-        if (infoCache.size >= 200) infoCache.clear();
-        infoCache.set(url, { data, expiresAt: Date.now() + 300_000 });
+        const data = await pending;
         json(res, 200, withToken(data));
       } catch (err) {
-        const msg = err?.message || 'Could not fetch video info.';
-        const friendly = /redirected to the login page|rate-limit for accessing posts anonymously/i.test(msg)
-          ? 'Instagram temporarily rate-limited this server request. Please try again in a moment.'
-          : msg;
-        json(res, 422, { error: friendly });
+        json(res, 422, { error: formatYtDlpError(err?.message) });
       }
       return;
     }
