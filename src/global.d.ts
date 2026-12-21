@@ -1,4 +1,5 @@
 interface Window {
+  adsbygoogle?: unknown[];
   atOptions?: {
     key: string;
     format: string;

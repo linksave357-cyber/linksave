@@ -6,6 +6,16 @@ export const CONFIG = {
   // Cloudflare Turnstile Site Key (gates /api/info & /api/download only, never page loads)
   turnstileSiteKey: (import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim(),
 
+  // Google AdSense (manual placements; set VITE_ADSENSE_SLOT_* or paste slot IDs)
+  adsense: {
+    client: 'ca-pub-5248159019467197',
+    slots: {
+      belowDownloader: (import.meta.env.VITE_ADSENSE_SLOT_HERO || '').trim(),
+      midPage: (import.meta.env.VITE_ADSENSE_SLOT_MID || '').trim(),
+      aboveFooter: (import.meta.env.VITE_ADSENSE_SLOT_FOOTER || '').trim()
+    }
+  },
+
   // Adsterra Smartlink (smart-link-3466727)
   smartlinkUrl: 'https://garretebonylosing.com/jhky4egutd?key=d9ca9399efd5ec18febfadefd48f7ed5',
 
@@ -25,7 +35,7 @@ export const CONFIG = {
       provider: 'NordVPN',
       badge: 'Recommended for HD Media & Privacy',
       title: 'Fast & Anonymous Video Downloads',
-      subtitle: 'Bypass video geo-restrictions on YouTube & TikTok while preventing ISP download throttling.',
+      subtitle: 'Bypass video geo-restrictions on Instagram & TikTok while preventing ISP download throttling.',
       discount: '72% OFF + 3 Mo Free',
       url: 'https://go.nordvpn.net/aff_c?offer_id=15&aff_id=105436'
     }

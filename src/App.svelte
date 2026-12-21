@@ -7,8 +7,10 @@
   import MediaGuides from './components/MediaGuides.svelte';
   import FAQ from './components/FAQ.svelte';
   import Footer from './components/Footer.svelte';
+  import AdSenseSlot from './components/AdSenseSlot.svelte';
   import CookieConsent from './components/CookieConsent.svelte';
   import LegalModal from './components/LegalModal.svelte';
+  import { CONFIG } from './lib/config.js';
 
   /** @type {'privacy' | 'terms' | 'about' | 'contact' | null} */
   let activeModal = null;
@@ -33,11 +35,17 @@
   <main>
     <Hero />
 
+    <!-- AdSense: Below Hero / Downloader -->
+    <AdSenseSlot slot={CONFIG.adsense.slots.belowDownloader} />
+
     <!-- 3-Step Process -->
     <HowItWorks />
 
     <!-- Value Propositions & Features -->
     <Features />
+
+    <!-- AdSense: Mid-page between Features & SupportedPlatforms -->
+    <AdSenseSlot slot={CONFIG.adsense.slots.midPage} variant="rectangle" />
 
     <!-- Dedicated Platform Converters Grid -->
     <SupportedPlatforms />
@@ -47,6 +55,9 @@
 
     <!-- Frequently Asked Questions -->
     <FAQ />
+
+    <!-- AdSense: Above Footer -->
+    <AdSenseSlot slot={CONFIG.adsense.slots.aboveFooter} />
   </main>
 
   <!-- Footer with Legal & Internal Tool Links -->

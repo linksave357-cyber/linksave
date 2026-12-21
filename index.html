@@ -8,6 +8,8 @@
       if (window.location.hostname !== 'linksaves.com' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
         var cleanPath = window.location.pathname.replace(/^\/linksave\/?/, '/') + window.location.search + window.location.hash;
         window.location.replace('https://linksaves.com' + (cleanPath.startsWith('/') ? cleanPath : '/' + cleanPath));
+      } else if (/^\/youtube-(to-mp4|to-mp3|video-downloader)(\/|$)/i.test(window.location.pathname)) {
+        window.location.replace('https://linksaves.com/');
       }
     </script>
     <!-- Google Search Console & AdSense Verification -->

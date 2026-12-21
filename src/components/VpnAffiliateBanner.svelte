@@ -28,7 +28,7 @@
           </h3>
 
           <p class="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl">
-            {vpn?.subtitle || 'Bypass regional video blocks on YouTube & TikTok while preventing ISP download throttling on high-bitrate MP3 and 4K video streams.'}
+            {vpn?.subtitle || 'Bypass regional video blocks on Instagram & TikTok while preventing ISP download throttling on high-bitrate MP3 and 4K video streams.'}
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">

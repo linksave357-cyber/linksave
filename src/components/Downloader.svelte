@@ -564,7 +564,7 @@
           <div class="border-t border-slate-800/80 my-3"></div>
 
           <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
-            Adds a native "Download" button right on YouTube and Instagram videos so you never have to copy-paste URLs.
+            Adds a native "Download" button right on Instagram Reels and social videos so you never have to copy-paste URLs.
           </p>
         </div>
       {/if}

@@ -23,7 +23,7 @@
         </h2>
 
         <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-          Prefer downloading videos with zero copy-pasting? Install our verified Microsoft Edge add-on to inject a sleek 1-click Download button directly inside YouTube and Instagram.
+          Prefer saving videos with zero copy-pasting? Install our verified Microsoft Edge add-on to inject a sleek 1-click Save button directly inside Instagram Reels and supported social platforms.
         </p>
 
         <!-- Feature Highlights -->
@@ -31,7 +31,7 @@
           <div class="flex items-start gap-3">
             <CheckCircle2 class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <p class="text-xs sm:text-sm text-slate-300">
-              <strong class="text-white">YouTube & Shorts 1-Click Button:</strong> Adds a native blue Download button next to video actions for instant HD MP4 and MP3 audio downloads.
+              <strong class="text-white">1-Click Save Button:</strong> Adds a native blue Save button next to video actions for instant HD MP4 and MP3 audio exports.
             </p>
           </div>
 

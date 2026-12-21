@@ -1,7 +1,7 @@
 {
   "short_name": "LinkSaves",
   "name": "LinkSaves — Free Online Video Downloader & Audio Converter",
-  "description": "Free online video downloader and audio converter. Save videos from YouTube, TikTok, Instagram Reels, Facebook, and extract high-bitrate 320kbps MP3 audio instantly.",
+  "description": "Free online video saver and audio converter. Save videos from Instagram Reels, TikTok, Facebook, Pinterest, and extract high-bitrate 320kbps MP3 audio instantly.",
   "start_url": "/",
   "background_color": "#020617",
   "theme_color": "#020617",
