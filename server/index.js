@@ -106,7 +106,8 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://linksaves.com,h
 const MP3_QUALITIES = new Set(['128', '192', '256', '320']);
 const MP4_QUALITIES = new Set(['360', '480', '720', '1080', '2160']);
 const MAX_CONCURRENT_DOWNLOADS = Number(process.env.MAX_CONCURRENT_DOWNLOADS || 2);
-const MAX_CONCURRENT_INFO = Number(process.env.MAX_CONCURRENT_INFO || 2);
+const MAX_CONCURRENT_INFO = Number(process.env.MAX_CONCURRENT_INFO || 4);
+const DOWNLOAD_TIMEOUT_MS = Number(process.env.DOWNLOAD_TIMEOUT_MS || 180_000);
 const MAX_FILESIZE = process.env.MAX_FILESIZE || '250M';
 const ALLOW_VIDEO_TRANSCODE = process.env.ALLOW_VIDEO_TRANSCODE === 'true';
 const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '').trim();
@@ -217,7 +218,8 @@ function runYtDlpJson(url) {
           duration: data.duration || 0,
           uploader: data.uploader || data.channel || '',
           extractor: data.extractor_key || '',
-          directFormats: pickDirectMp4Formats(data)
+          directFormats: pickDirectMp4Formats(data),
+          rawJson: stdout
         });
       } catch {
         reject(new Error('Failed to parse media metadata'));
@@ -247,6 +249,12 @@ function runCommand(bin, args, timeoutMs = 120_000) {
       else reject(new Error(stderr.trim() || `${bin} exited with code ${code}`));
     });
   });
+}
+
+export function isUniversalCodecPair(vcodec, acodec) {
+  const vOk = /^(avc|h264)/i.test(vcodec || '');
+  const aOk = /^(mp4a|aac)|^none$/i.test(acodec || '');
+  return vOk && aOk;
 }
 
 /** Ensure MP4 uses universal H.264 + AAC so Windows Media Player, macOS, and iOS play it natively. */
@@ -311,6 +319,14 @@ export function cleanupTempFiles(prefix, tmpDir = os.tmpdir()) {
   }
 }
 
+export function getMp4FormatArgs(quality) {
+  const safeQuality = MP4_QUALITIES.has(quality) ? quality : '1080';
+  return [
+    '-S', `res:${safeQuality}`,
+    '-f', 'bv*[vcodec^=avc]+ba[acodec^=mp4a]/b[vcodec^=avc][ext=mp4]/bv*[vcodec^=avc]+ba/bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/bv*/b'
+  ];
+}
+
 function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCURRENT_DOWNLOADS) {
   if (activeDownloads >= maxConcurrent) {
     json(res, 503, { error: 'Server is busy converting other videos. Please try again shortly.' });
@@ -328,37 +344,59 @@ function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCUR
   const outTemplate = path.join(os.tmpdir(), `${filePrefix}.%(ext)s`);
   const targetFile = path.join(os.tmpdir(), `${filePrefix}.${isMp3 ? 'mp3' : 'mp4'}`);
 
+  const cached = infoCache.get(url);
+  let inputArgs = [url];
+  if (cached && Date.now() < cached.expiresAt && typeof cached.data?.rawJson === 'string') {
+    const infoJsonPath = path.join(os.tmpdir(), `${filePrefix}.info.json`);
+    fs.writeFileSync(infoJsonPath, cached.data.rawJson);
+    inputArgs = ['--load-info-json', infoJsonPath];
+  }
+
   const args = isMp3
     ? [
         ...getYtDlpBaseArgs(url, MEDIA_PROXY_FOR_DOWNLOAD),
         '--max-filesize', MAX_FILESIZE,
+        '--concurrent-fragments', '4',
         '-x',
         '--audio-format', 'mp3',
         '--audio-quality', `${safeQuality}K`,
         '-o', outTemplate,
-        url
+        ...inputArgs
       ]
     : [
         ...getYtDlpBaseArgs(url, MEDIA_PROXY_FOR_DOWNLOAD),
         '--max-filesize', MAX_FILESIZE,
-        '-f', `bv*[height<=${safeQuality}][vcodec^=avc]+ba[acodec^=mp4a]/b[height<=${safeQuality}][vcodec^=avc][ext=mp4]/bv*[height<=${safeQuality}][ext=mp4]+ba[ext=m4a]/bv*[height<=${safeQuality}]+ba/b`,
+        '--concurrent-fragments', '4',
+        '--no-simulate',
+        '--print', 'after_move:%(vcodec)s|%(acodec)s',
+        ...getMp4FormatArgs(safeQuality),
         '--merge-output-format', 'mp4',
         '-o', outTemplate,
-        url
+        ...inputArgs
       ];
 
-  const child = spawn(YTDLP_BIN, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+  const child = spawn(YTDLP_BIN, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '';
   let stderr = '';
   let aborted = false;
   let released = false;
+  let timer;
 
   const cleanup = () => {
+    clearTimeout(timer);
     if (!released) {
       released = true;
       activeDownloads = Math.max(0, activeDownloads - 1);
     }
     cleanupTempFiles(filePrefix);
   };
+
+  timer = setTimeout(() => {
+    aborted = true;
+    child.kill('SIGKILL');
+    cleanup();
+    if (!res.headersSent) json(res, 504, { error: 'Download timed out. Please try again.' });
+  }, DOWNLOAD_TIMEOUT_MS);
 
   req.on('close', () => {
     if (!res.writableEnded) {
@@ -368,6 +406,7 @@ function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCUR
     }
   });
 
+  child.stdout.on('data', (d) => { stdout += d; });
   child.stderr.on('data', (d) => { stderr += d; });
 
   child.on('error', (err) => {
@@ -387,14 +426,17 @@ function handleDownload(req, res, url, type, quality, maxConcurrent = MAX_CONCUR
     }
 
     if (!isMp3) {
-      await ensureUniversalMp4(targetFile);
-      if (aborted) {
-        cleanup();
-        return;
+      const codecLine = stdout.trim().split(/\r?\n/).pop() || '';
+      const [vcodec, acodec] = codecLine.split('|');
+      if (!isUniversalCodecPair(vcodec, acodec)) {
+        await ensureUniversalMp4(targetFile);
+        if (aborted) {
+          cleanup();
+          return;
+        }
       }
     }
 
-    const cached = infoCache.get(url);
     const baseName = sanitizeFilename(cached?.data?.title);
     const stat = fs.statSync(targetFile);
 
@@ -490,8 +532,10 @@ export function createServer({
         }
       }
 
-      const withToken = (data) =>
-        turnstileSecret ? { ...data, downloadToken: signDownloadToken(url, turnstileSecret) } : data;
+      const withToken = (data) => {
+        const { rawJson: _rawJson, ...publicData } = data;
+        return turnstileSecret ? { ...publicData, downloadToken: signDownloadToken(url, turnstileSecret) } : publicData;
+      };
 
       const cached = infoCache.get(url);
       if (cached && Date.now() < cached.expiresAt) {
@@ -509,7 +553,7 @@ export function createServer({
         pending = (async () => {
           try {
             const data = await fetchInfoFn(url);
-            if (infoCache.size >= 200) infoCache.clear();
+            if (infoCache.size >= 200) infoCache.delete(infoCache.keys().next().value);
             infoCache.set(url, { data, expiresAt: Date.now() + 300_000 });
             return data;
           } finally {
@@ -558,7 +602,14 @@ export function createServer({
 }
 
 if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}` || process.argv[1]?.endsWith('index.js')) {
-  createServer().listen(PORT, () => {
+  cleanupTempFiles('linksave-');
+  const server = createServer().listen(PORT, () => {
     console.log(`LinkSaves API listening on port ${PORT}`);
   });
+  const shutdown = () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createServer, validatePublicUrl, isYouTubeUrl, isInstagramUrl, sanitizeFilename, getClientIp, pickDirectMp4Formats, formatYtDlpError, decodeCookiesContent, cleanupTempFiles } from './index.js';
+import { createServer, validatePublicUrl, isYouTubeUrl, isInstagramUrl, sanitizeFilename, getClientIp, pickDirectMp4Formats, formatYtDlpError, decodeCookiesContent, cleanupTempFiles, getMp4FormatArgs, isUniversalCodecPair } from './index.js';
 
 // 1. Unit checks for URL / SSRF validation
 assert.equal(validatePublicUrl('https://www.instagram.com/reel/abc123/'), 'https://www.instagram.com/reel/abc123/');
@@ -58,6 +58,16 @@ assert.deepEqual(
     { height: 720, url: 'https://cdn.example.com/720.mp4' }
   ]
 );
+
+assert.deepEqual(
+  getMp4FormatArgs('360'),
+  ['-S', 'res:360', '-f', 'bv*[vcodec^=avc]+ba[acodec^=mp4a]/b[vcodec^=avc][ext=mp4]/bv*[vcodec^=avc]+ba/bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/bv*/b']
+);
+assert.equal(getMp4FormatArgs('invalid')[1], 'res:1080');
+assert.equal(isUniversalCodecPair('avc1.64001E', 'mp4a.40.2'), true);
+assert.equal(isUniversalCodecPair('h264', 'none'), true);
+assert.equal(isUniversalCodecPair('avc1.64001E', 'NA'), false);
+assert.equal(isUniversalCodecPair('vp9', 'opus'), false);
 
 // 2. Integration checks against live HTTP server
 const server = createServer();
@@ -139,7 +149,7 @@ try {
     fetchInfoFn: async (url) => {
       infoCalls += 1;
       await infoGate;
-      return { title: `Video ${url}`, thumbnail: '', duration: 10, uploader: '', extractor: 'Test', directFormats: [] };
+      return { title: `Video ${url}`, thumbnail: '', duration: 10, uploader: '', extractor: 'Test', directFormats: [], rawJson: '{"secret":"internal"}' };
     }
   });
   await new Promise((resolve) => infoServer.listen(0, '127.0.0.1', resolve));
@@ -154,6 +164,8 @@ try {
     const [r1, r2] = await Promise.all([p1, p2]);
     assert.equal(r1.status, 200);
     assert.equal(r2.status, 200);
+    const body1 = await r1.json();
+    assert.equal('rawJson' in body1, false);
     assert.equal(infoCalls, 1);
   } finally {
     infoServer.close();
